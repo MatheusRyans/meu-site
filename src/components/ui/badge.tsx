@@ -6,9 +6,9 @@ const badgeVariants = cva("inline-flex items-center font-mono", {
   variants: {
     variant: {
       /** Chip de tecnologia do terminal. */
-      chip: "rounded-[3px] border border-term-line bg-term-bg/60 px-2.5 py-1 text-[11px] tracking-[0.04em] text-term-muted",
+      chip: "rounded-[3px] border border-term-line bg-term-bg/60 px-2.5 py-1 text-xs tracking-[0.04em] text-term-muted",
       /** Rótulo de empresa / instituição. */
-      org: "gap-1.5 text-[11px] uppercase tracking-[0.14em] text-term-blue",
+      org: "gap-1.5 text-xs uppercase tracking-[0.14em] text-term-blue",
       pin: "text-term-amber",
     },
   },

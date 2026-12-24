@@ -19,6 +19,7 @@ export function Reveal({
   const Comp = motion[as];
   return (
     <Comp
+      data-reveal
       initial={reduce ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
@@ -40,17 +41,11 @@ export function MaskLine({
   delay?: number;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
   return (
     <span className="block overflow-hidden pb-[0.08em]">
-      <motion.span
-        className={`block ${className ?? ""}`}
-        initial={reduce ? false : { y: "105%" }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.95, ease: EASE_REVEAL, delay }}
-      >
+      <span className={`mask-in block ${className ?? ""}`} style={{ animationDelay: `${delay}s` }}>
         {children}
-      </motion.span>
+      </span>
     </span>
   );
 }

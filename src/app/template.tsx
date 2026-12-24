@@ -1,17 +1,13 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { EASE_REVEAL } from "@/lib/utils";
+import { usePathname } from "next/navigation";
 
-/** Transição entre páginas: fade + leve subida (0.6s, ease-reveal). */
+/**
+ * Transição entre páginas: fade + leve subida (em CSS).
+ * A home fica de fora: ela é `position: fixed`, e um ancestral com transform
+ * vira a referência dela e a colapsa até a animação acabar (salto de layout).
+ */
 export default function Template({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: EASE_REVEAL }}
-    >
-      {children}
-    </motion.div>
-  );
+  const isHome = usePathname() === "/";
+  return <div className={isHome ? undefined : "rise-in"}>{children}</div>;
 }

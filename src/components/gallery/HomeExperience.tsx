@@ -1,41 +1,46 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { site } from "@/content/site";
-import { EASE_REVEAL } from "@/lib/utils";
 import { GalleryCanvas } from "./GalleryCanvas";
-import { AIHologram } from "@/components/hologram/AIHologram";
-import { HoloBackground } from "@/components/hologram/HoloBackground";
 
-// Mostra o loader só na primeira visita da sessão (como o original).
-let hasLoaded = false;
+// O holograma e o fundo são só enfeite: ficam fora do JS inicial e entram depois
+// que nome, menu e galeria já estão na tela.
+const AIHologram = dynamic(
+  () => import("@/components/hologram/AIHologram").then((m) => m.AIHologram),
+  { ssr: false },
+);
+const HoloBackground = dynamic(
+  () => import("@/components/hologram/HoloBackground").then((m) => m.HoloBackground),
+  { ssr: false },
+);
 
-function LoadingOverlay({ visible }: { visible: boolean }) {
-  return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          key="loader"
-          aria-hidden
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black text-ink"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: EASE_REVEAL }}
-        >
-          <div className="flex flex-col items-center gap-5">
-            <div className="flex h-8 items-center gap-1.5 text-gold">
-              <span className="loader-box" />
-              <span className="loader-box" />
-              <span className="loader-box" />
-            </div>
-            <p className="font-display text-sm uppercase tracking-[0.2em]">{site.nome}</p>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
+/** `true` depois do load, quando o navegador fica ocioso (ou em 1s, no máximo). */
+function useIdleAfterLoad() {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    let idleId = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      // Safari não tem requestIdleCallback
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(() => setIdle(true), { timeout: 1000 });
+      } else {
+        timer = setTimeout(() => setIdle(true), 200);
+      }
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (idleId) window.cancelIdleCallback(idleId);
+      clearTimeout(timer);
+    };
+  }, []);
+  return idle;
 }
 
 /** Indicador "‹ ──●── ›" com o ponto oscilando; some após o 1º arraste. */
@@ -63,17 +68,8 @@ function DragCue({ hidden }: { hidden: boolean }) {
 }
 
 export function HomeExperience() {
-  const [loading, setLoading] = useState(!hasLoaded);
   const [interacted, setInteracted] = useState(false);
-
-  useEffect(() => {
-    if (!loading) return;
-    const t = setTimeout(() => {
-      hasLoaded = true;
-      setLoading(false);
-    }, 1400);
-    return () => clearTimeout(t);
-  }, [loading]);
+  const idle = useIdleAfterLoad();
 
   const onFirst = useCallback(() => setInteracted(true), []);
 
@@ -82,14 +78,12 @@ export function HomeExperience() {
       className="fixed inset-0 overflow-hidden bg-black text-ink"
       style={{ "--S": "min(50vh, 43vw)" } as React.CSSProperties}
     >
-      <LoadingOverlay visible={loading} />
-
       {/* névoa violeta ambiente */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_44%,rgba(140,0,242,0.28),transparent_70%)]"
       />
-      <HoloBackground />
+      {idle && <HoloBackground />}
 
       {/* galeria arrastável (cards atravessam o holograma, como vidro) */}
       <div className="absolute inset-0 z-10">
@@ -102,48 +96,47 @@ export function HomeExperience() {
         className="pointer-events-none absolute inset-0 z-[15] bg-[radial-gradient(ellipse_32%_46%_at_50%_44%,rgba(0,0,0,0.78),rgba(0,0,0,0.35)_60%,transparent_100%)]"
       />
 
-      {/* cápsula de vidro atrás da IA */}
-      <motion.div
+      {/* base escura: impede que os cards disputem com o nome */}
+      <div
         aria-hidden
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={{ opacity: loading ? 0 : 1, scale: loading ? 0.94 : 1 }}
-        transition={{ duration: 1.2, ease: EASE_REVEAL }}
-        className="holo-glass pointer-events-none absolute left-1/2 z-[16] rounded-[999px] [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-[42vh] bg-[radial-gradient(ellipse_44%_100%_at_50%_100%,rgba(0,0,0,0.96)_35%,rgba(0,0,0,0.7)_65%,transparent_100%)] max-sm:bg-[linear-gradient(to_top,rgba(0,0,0,0.95)_45%,transparent)]"
+      />
+
+      {/* cápsula de vidro atrás da IA (centralizada por `left`: a animação usa o transform) */}
+      <div
+        aria-hidden
+        className="holo-glass capsule-in pointer-events-none absolute z-[16] rounded-[999px] [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]"
         style={{
           width: "calc(var(--S) * 1.2)",
           height: "calc(var(--S) * 1.75)",
+          left: "calc(50% - var(--S) * 0.6)",
           top: "calc(47vh - var(--S) * 0.85)",
-          transform: "translateX(-50%)",
         }}
       />
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: loading ? 0 : 1 }}
-        transition={{ duration: 1.4, ease: EASE_REVEAL, delay: loading ? 0 : 0.1 }}
-        className="pointer-events-none absolute inset-0 z-20"
-      >
-        <AIHologram />
-      </motion.div>
+      {idle && (
+        <div className="fade-in pointer-events-none absolute inset-0 z-20">
+          <AIHologram />
+        </div>
+      )}
 
       {/* título */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center px-6 pb-[6.5vh] text-center">
-        <motion.h1
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: loading ? 0 : 1, y: loading ? 18 : 0 }}
-          transition={{ duration: 0.9, ease: EASE_REVEAL, delay: loading ? 0 : 0.15 }}
-          className="text-glow font-display text-[clamp(1.75rem,5vw,2.75rem)] font-medium uppercase leading-none tracking-[0.12em]"
-        >
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center px-6 pb-[6.5vh] text-center max-sm:pb-[76px]">
+        <h1 className="text-glow font-display text-[clamp(1.75rem,5vw,2.75rem)] font-medium uppercase leading-none tracking-[0.12em]">
           {site.nome}
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: loading ? 0 : 1 }}
-          transition={{ duration: 0.9, delay: loading ? 0 : 0.4 }}
-          className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.28em] text-gold sm:text-xs"
-        >
+        </h1>
+        <p className="mt-3 font-sans text-sm text-ink/85 sm:text-base">
+          {/* no celular, cada parte do headline ocupa uma linha */}
+          {site.headline.split(" | ").map((part, i) => (
+            <span key={part} className="max-sm:block">
+              {i > 0 && <span className="max-sm:hidden"> | </span>}
+              {part}
+            </span>
+          ))}
+        </p>
+        <p className="mt-3 font-mono text-xs uppercase tracking-[0.28em] text-gold">
           {site.dragHint}
-        </motion.p>
+        </p>
         <DragCue hidden={interacted} />
       </div>
     </main>

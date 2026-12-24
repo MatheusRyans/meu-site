@@ -41,7 +41,6 @@ RootLayout (fontes, skip-link)
 └─ template ......... transição de página (fade + y12, 0.6s)
 
 /  → HomeExperience
-     ├─ LoadingOverlay ... 3 barras pulsantes + nome (1.4s, 1ª visita da sessão)
      ├─ HoloBackground ... chuva de código + rede de pontos reativa ao cursor (canvas, ~30fps)
      ├─ GalleryCanvas .... plano infinito, 3 camadas, inércia; cards com prints reais dos projetos
      ├─ Vinheta + cápsula de vidro (CSS) atrás da IA
@@ -111,7 +110,6 @@ sombras longas e suaves (`0 40px 80px -30px rgba(0,0,0,.45)`).
 | Holograma: batimento do núcleo | a cada 3,4s | exp. | onda de brilho do centro do rosto para fora + ondulação no chão |
 | Holograma: scans | vertical 4s · horizontal 6s | linear | plano de luz varrendo o rosto; distorção local da malha |
 | Holograma: clique | 1,8s (pulso) · 3,4s (dispersão) | ataque rápido + decaimento exp. | anel expandindo + partículas afastadas e retornando |
-| Loader | 1s ∞ | ease-reveal | scaleY .35↔1, defasagem .12s |
 
 Todos respeitam `prefers-reduced-motion`.
 
@@ -120,7 +118,7 @@ Todos respeitam `prefers-reduced-motion`.
 
 ## 4. Arquitetura das páginas / 5. Estrutura de seções
 
-**Home** — 1 viewport fixo, sem scroll (`position:fixed; inset:0`). Camadas (z): fundo preto + névoa violeta (0) → HoloBackground (0) → galeria (10) → vinheta central (15) → cápsula de vidro (16) → AIHologram (20) → título (30) → frame (50) → loader (60). O holograma e a vinheta têm `pointer-events: none`, então a galeria continua arrastável por baixo.
+**Home** — 1 viewport fixo, sem scroll (`position:fixed; inset:0`). Camadas (z): fundo preto + névoa violeta (0) → HoloBackground (0) → galeria (10) → vinheta central (15) → cápsula de vidro (16) → AIHologram (20) → título (30) → frame (50). O holograma e a vinheta têm `pointer-events: none`, então a galeria continua arrastável por baixo.
 
 **Case study** — scroll vertical: Hero (100vh) → Funcionalidades → Sobre → CTA final → rodapé.
 

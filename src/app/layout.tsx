@@ -26,9 +26,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: `${site.nome} / Portfolio`, template: `%s — ${site.nome}` },
-  description: site.headline,
-  openGraph: { title: `${site.nome} / Portfolio`, description: site.headline },
+  metadataBase: new URL(site.url),
+  title: { default: site.titulo, template: `%s — ${site.nome}` },
+  description: site.bio,
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
@@ -40,6 +40,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${space.variable} ${dmSans.variable} ${plexMono.variable}`}
     >
       <body>
+        {/* Sem JavaScript, as seções reveladas na rolagem ficam visíveis */}
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <a
           href="#conteudo"
           className="fixed left-3 top-3 z-[100] -translate-y-20 rounded-full bg-white px-4 py-2 text-xs uppercase tracking-widest text-black focus:translate-y-0"

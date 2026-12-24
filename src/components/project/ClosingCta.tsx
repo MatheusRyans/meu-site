@@ -1,4 +1,4 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@/content/site";
 import { Button } from "@/components/ui/button";
 import { resolveHref } from "@/lib/utils";
@@ -22,7 +22,7 @@ export function ClosingCta({ project }: { project: Project }) {
           <span aria-hidden>✦</span>
           <span className="h-px flex-1 bg-current opacity-40" />
         </div>
-        <p className="mt-5 font-sans text-[10px] uppercase tracking-[0.3em] text-ink/55">
+        <p className="mt-5 font-sans text-xs uppercase tracking-[0.3em] text-ink/55">
           {closing.company}
         </p>
         <h2 className="mt-6 font-editorial text-[clamp(2.25rem,5vw,3.75rem)] italic leading-[1] tracking-[-0.02em]">
@@ -35,7 +35,7 @@ export function ClosingCta({ project }: { project: Project }) {
         <Button asChild variant="pillLight" className="mt-10">
           <a href={resolveHref(project.ctaHref)} target="_blank" rel="noreferrer">
             {closing.cta}
-            <ArrowDown />
+            <ArrowUpRight />
           </a>
         </Button>
       </div>
