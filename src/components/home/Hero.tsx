@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { home } from "@/content/home";
 import { site } from "@/content/site";
-import { EASE, GLYPHS, ScrollTrigger, SplitText, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { EASE, GLYPHS, ScrollTrigger, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { useMagnetic } from "@/lib/useMagnetic";
 import { agentLog } from "@/lib/agents";
 import type { PortraitControls } from "./portrait/CodePortrait";
@@ -70,11 +70,15 @@ export function Hero({ play }: { play: boolean }) {
       const tl = gsap.timeline({ defaults: { ease: EASE.out } });
       tl.to(c, { intro: 1, duration: reduce ? 0.01 : 2.2, ease: "power2.inOut" }, 0);
 
-      let split: SplitText | undefined;
       if (!textShown()) {
-        split = SplitText.create("[data-hero-title]", { type: "lines", mask: "lines", linesClass: "split-line" });
         gsap.set("[data-hero-title]", { autoAlpha: 1 });
-        tl.from(split.lines, { yPercent: 130, duration: 1, stagger: 0.09 }, 0.1)
+        // Cada parte sobe de dentro de um recorte; a folga evita cortar g e p.
+        tl.fromTo(
+          "[data-hero-line]",
+          { yPercent: 60, clipPath: "inset(0% 0% 100% 0%)" },
+          { yPercent: 0, clipPath: "inset(-10% -10% -25% -10%)", duration: 1, stagger: 0.09, clearProps: "clipPath,transform" },
+          0.1,
+        )
           .to("[data-hero-fade]", { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.06 }, 0.2)
           .add(() => {
             const eyebrow = root.current?.querySelector<HTMLElement>("[data-hero-eyebrow]");
@@ -91,7 +95,7 @@ export function Hero({ play }: { play: boolean }) {
         // Sem pin nem onda: um gatilho no topo dispararia na hora e
         // deixaria o título e os botões invisíveis.
         tl.progress(1);
-        return () => split?.revert();
+        return;
       }
 
       // Hero preso: o HUD sai, a onda revela a foto, o texto se despede.
@@ -111,8 +115,6 @@ export function Hero({ play }: { play: boolean }) {
       // O pin adiciona altura à página: recalcula os gatilhos das seções abaixo.
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
-
-      return () => split?.revert();
     },
     { scope: root, dependencies: [play] },
   );
@@ -161,22 +163,28 @@ export function Hero({ play }: { play: boolean }) {
         data-hero-copy
         className="relative mx-auto flex w-full max-w-[1440px] flex-col justify-end px-6 pb-10 pt-[42svh] sm:px-10 md:justify-center md:pb-0 md:pt-0 lg:px-16"
       >
-        <div className="max-w-[660px]">
+        <div className="max-w-[760px]">
           <p data-hero-fade className="mb-4 font-code text-xs uppercase tracking-[0.18em] text-lavanda sm:text-sm md:mb-6">
             <span data-hero-eyebrow>{home.hero.eyebrow}</span>
             <span className="cursor-block ml-2" />
           </p>
 
-          <h1
-            id="hero-title"
-            data-hero-title
-            className="font-brand text-[clamp(2.6rem,6.4vw,5.9rem)] font-medium leading-[0.96] tracking-[-0.04em] text-white"
-          >
-            {home.hero.titleStart}{" "}
-            <span className="bg-gradient-to-r from-roxo to-lavanda bg-clip-text text-transparent">
-              {home.hero.titleAccent}
-            </span>{" "}
-            {home.hero.titleEnd}
+          {/* O "IA" é o destaque; a frase continua inteira para leitor de tela e busca. */}
+          <h1 id="hero-title" data-hero-title className="font-brand font-medium text-white">
+            <span data-hero-line className="block text-[clamp(1.3rem,6.1vw,1.75rem)] leading-[1.15] tracking-[-0.03em] md:text-[clamp(1.75rem,3.3vw,3rem)]">
+              {home.hero.titleStart}{" "}
+            </span>
+            <span className="mt-1 flex items-baseline gap-[0.16em] text-[clamp(1.5rem,4.6vw,4.2rem)] leading-none tracking-[-0.04em]">
+              <span
+                data-hero-line
+                className="-ml-[0.07em] inline-block bg-gradient-to-r from-roxo to-lavanda bg-clip-text pr-[0.05em] text-[clamp(8.6rem,min(20vw,34svh),18rem)] leading-[0.86] tracking-[-0.06em] text-transparent"
+              >
+                {home.hero.titleAccent}
+              </span>{" "}
+              <span data-hero-line className="inline-block whitespace-nowrap">
+                {home.hero.titleEnd}
+              </span>
+            </span>
           </h1>
 
           <p data-hero-fade className="mt-5 max-w-[500px] font-body text-base leading-relaxed text-white/65 sm:text-lg md:mt-7">
