@@ -15,7 +15,7 @@ import { Scanline } from "./Scanline";
  */
 export function Credentials() {
   const root = useRef<HTMLElement>(null);
-  const { eyebrow, verified, linkLabel } = home.credentials;
+  const { eyebrow, verified, completed, linkLabel } = home.credentials;
   const certs = profile.certifications;
 
   useGSAP(
@@ -41,11 +41,11 @@ export function Credentials() {
 
       const tl = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: q("[data-cred-grid]")[0], start: "top 80%", end: "bottom 60%", scrub: 0.4 },
+        scrollTrigger: { trigger: q("[data-cred-grid]")[0], start: "top 80%", end: "bottom 85%", scrub: 0.4 },
       });
 
       cards.forEach((card, i) => {
-        const at = i * 0.18;
+        const at = i * 0.08;
         const c = gsap.utils.selector(card);
         const cert = certs[i];
         tl.to(card, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, at)
@@ -56,7 +56,7 @@ export function Credentials() {
           .call(
             () => {
               if ((tl.scrollTrigger?.direction ?? 1) === 1)
-                agentLog("data", `credencial ${cert.org} · ${cert.title} verificada`, `cred-${i}`);
+                agentLog("data", `credencial ${cert.org} · ${cert.title} ${cert.href ? "verificada" : "concluída"}`, `cred-${i}`);
             },
             [],
             at + 0.32,
@@ -73,12 +73,12 @@ export function Credentials() {
           {eyebrow}
         </h2>
 
-        <ul data-cred-grid className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ul data-cred-grid className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {certs.map((c) => (
             <li
-              key={c.href}
+              key={c.title}
               data-cred
-              className="group relative flex min-h-[190px] flex-col justify-between gap-5 overflow-hidden border border-white/10 sm:min-h-[260px] bg-[linear-gradient(135deg,rgba(123,47,247,0.10),transparent_45%),rgba(255,255,255,0.02)] p-6"
+              className="group relative flex flex-col justify-between gap-5 overflow-hidden border border-white/10 sm:min-h-[250px] bg-[linear-gradient(135deg,rgba(123,47,247,0.10),transparent_45%),rgba(255,255,255,0.02)] p-5"
             >
               <Scanline className="z-10" />
               {/* Brilho holográfico no hover */}
@@ -87,19 +87,18 @@ export function Credentials() {
                 className="pointer-events-none absolute -inset-y-10 left-0 w-1/3 -translate-x-[150%] rotate-12 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent opacity-0 transition-[translate,opacity] duration-500 ease-[var(--ease-ui)] group-hover:translate-x-[360%] group-hover:opacity-100"
               />
 
-              <div className="flex items-start justify-between gap-4">
-                <span className="font-brand text-2xl font-medium uppercase tracking-[-0.02em] text-white">{c.org}</span>
-                <span className="flex items-center gap-1.5 font-code text-xs uppercase tracking-[0.14em] text-lima">
-                  <BadgeCheck data-check className="size-3.5" aria-hidden />
-                  <span data-status aria-hidden>
-                    {verified}
-                  </span>
-                  <span className="sr-only">Credencial verificada no Credly</span>
+              <div className="flex flex-col items-start gap-2">
+                <span className="font-brand text-xl font-medium uppercase tracking-[-0.02em] text-white">{c.org}</span>
+                <span
+                  className={`flex items-center gap-1.5 font-code text-xs uppercase tracking-[0.1em] ${c.href ? "text-lima" : "text-white/60"}`}
+                >
+                  {c.href && <BadgeCheck data-check className="size-3.5" aria-hidden />}
+                  {c.href ? verified : completed}
                 </span>
               </div>
 
-              <div>
-                <h3 className="font-body text-xl leading-snug text-white">{c.title}</h3>
+              <div className="mb-auto">
+                <h3 className="font-body text-lg leading-snug text-white">{c.title}</h3>
                 <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Áreas">
                   {c.tags.map((t) => (
                     <li key={t} className="border border-white/12 px-2 py-0.5 font-code text-xs uppercase tracking-[0.12em] text-white/55">
@@ -109,16 +108,18 @@ export function Credentials() {
                 </ul>
               </div>
 
-              <a
-                href={c.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="-my-3 inline-flex min-h-11 w-fit items-center gap-1.5 font-code text-xs uppercase tracking-[0.14em] text-white/60 transition-colors hover:text-lavanda focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
-              >
-                {linkLabel}
-                <ArrowUpRight className="size-3.5" aria-hidden />
-                <span className="sr-only">: {c.title} (abre em nova aba)</span>
-              </a>
+              {c.href && (
+                <a
+                  href={c.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="-my-3 inline-flex min-h-11 w-fit items-center gap-1.5 font-code text-xs uppercase tracking-[0.14em] text-white/60 transition-colors hover:text-lavanda focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
+                >
+                  {linkLabel}
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                  <span className="sr-only">: {c.title} (abre em nova aba)</span>
+                </a>
+              )}
             </li>
           ))}
         </ul>

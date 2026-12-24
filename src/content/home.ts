@@ -19,7 +19,7 @@ export const home = {
     items: [
       { value: 3, label: "Projetos entregues", detail: "Synapse · Getrin · AIneedHealth", log: "contando projetos… 03 ok" },
       { value: 2, label: "Hackathons", detail: "1 prêmio · 1 liderança de equipe", log: "contando hackathons… 02 ok" },
-      { value: 4, label: "Certificados", detail: "AWS · Cisco", log: "validando certificados… 04 ok" },
+      { value: 9, label: "Certificados", detail: "Anthropic · OpenAI · AWS · Cisco", log: "validando certificados… 09 ok" },
     ],
   },
   featured: {
@@ -91,8 +91,9 @@ export const home = {
   credentials: {
     eyebrow: "// credenciais",
     verified: "VERIFICADO",
-    linkLabel: "Ver no Credly",
-    coursesTitle: "Cursos de IA",
+    completed: "CONCLUÍDO",
+    linkLabel: "Ver certificado",
+    coursesTitle: "Mais cursos de IA",
     courseLink: "Certificado",
   },
   contact: {

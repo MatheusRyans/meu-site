@@ -123,7 +123,11 @@ function CommandBar({ pathname }: { pathname: string }) {
   // Link de seção clicado fora da home: vai para a home e rola quando o
   // preloader liberar o scroll.
   useEffect(() => {
-    if (!isHome || !pending.current) return;
+    if (!isHome) return;
+    // Endereço aberto direto com #seção: a abertura e o pin do hero anulam o
+    // salto do navegador, então ele é refeito aqui.
+    pending.current ??= SPY.find((id) => window.location.hash === `#${id}`) ?? null;
+    if (!pending.current) return;
     const id = pending.current;
     pending.current = null;
     let tries = 0;

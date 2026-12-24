@@ -326,27 +326,34 @@ export function TerminalProfile() {
 
             <Panel id="certs" title="certificados">
               <ul className="space-y-3">
-                {profile.certifications.map((c) => (
-                  <li key={c.href}>
-                    <a
-                      href={c.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={"group flex items-start justify-between gap-3 " + focusRing}
-                    >
-                      <span>
-                        <span className="block font-code text-xs uppercase tracking-[0.14em] text-white/60">
-                          {c.org}
-                        </span>
-                        <span className="mt-0.5 block font-body text-sm text-white transition-colors group-hover:text-lavanda">
-                          {c.title}
-                        </span>
+                {profile.certifications.map((c) => {
+                  const text = (
+                    <span>
+                      <span className="block font-code text-xs uppercase tracking-[0.14em] text-white/60">{c.org}</span>
+                      <span className="mt-0.5 block font-body text-sm text-white transition-colors group-hover:text-lavanda">
+                        {c.title}
                       </span>
-                      <BadgeCheck className="mt-1 size-3.5 shrink-0 text-lima" aria-hidden />
-                      <span className="sr-only">(credencial no Credly, abre em nova aba)</span>
-                    </a>
-                  </li>
-                ))}
+                    </span>
+                  );
+                  return (
+                    <li key={c.title}>
+                      {c.href ? (
+                        <a
+                          href={c.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={"group flex items-start justify-between gap-3 " + focusRing}
+                        >
+                          {text}
+                          <BadgeCheck className="mt-1 size-3.5 shrink-0 text-lima" aria-hidden />
+                          <span className="sr-only">(certificado em {c.period}, abre em nova aba)</span>
+                        </a>
+                      ) : (
+                        text
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </Panel>
           </div>
