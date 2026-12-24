@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { home } from "@/content/home";
 import { site } from "@/content/site";
-import { EASE, GLYPHS, ScrollTrigger, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { EASE, GLYPHS, ScrollTrigger, getLenis, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { useMagnetic } from "@/lib/useMagnetic";
 import { agentLog } from "@/lib/agents";
 import type { PortraitControls } from "./portrait/CodePortrait";
@@ -39,6 +39,27 @@ export function Hero({ play }: { play: boolean }) {
   }, []);
 
   useMagnetic(root);
+
+  // Pelo teclado: o texto já se despediu com a rolagem, então volta ao topo.
+  const showCopy = (e: React.FocusEvent<HTMLElement>) => {
+    if (window.scrollY < 4 || !e.target.matches(":focus-visible")) return;
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(0, { immediate: true });
+    else window.scrollTo(0, 0);
+  };
+
+  // O 3D é pesado: só carrega depois da abertura, com o navegador livre.
+  const [portrait, setPortrait] = useState(false);
+  useEffect(() => {
+    if (!play) return;
+    const load = () => setPortrait(true);
+    if (typeof window.requestIdleCallback !== "function") {
+      const id = setTimeout(load, 200);
+      return () => clearTimeout(id);
+    }
+    const id = window.requestIdleCallback(load, { timeout: 1000 });
+    return () => window.cancelIdleCallback(id);
+  }, [play]);
 
   // Estado inicial (antes de pintar).
   useGSAP(
@@ -103,7 +124,7 @@ export function Hero({ play }: { play: boolean }) {
         scrollTrigger: {
           trigger: root.current,
           start: "top top",
-          end: "+=120%",
+          end: () => (window.innerWidth < 1024 ? "+=80%" : "+=120%"),
           pin: true,
           scrub: 0.4,
         },
@@ -111,7 +132,7 @@ export function Hero({ play }: { play: boolean }) {
       pin
         .to(hud.current, { autoAlpha: 0, duration: 0.15, ease: "none" }, 0)
         .to(c, { wave: 1, duration: 1, ease: "power1.inOut" }, 0.05)
-        .to("[data-hero-copy]", { yPercent: -8, autoAlpha: 0, duration: 0.4, ease: "power1.in" }, 0.7);
+        .to("[data-hero-copy]", { yPercent: -8, opacity: 0, duration: 0.4, ease: "power1.in" }, 0.7);
       // O pin adiciona altura à página: recalcula os gatilhos das seções abaixo.
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
@@ -147,8 +168,8 @@ export function Hero({ play }: { play: boolean }) {
       className="relative isolate flex min-h-[100svh] overflow-hidden bg-tinta"
     >
       {/* Retrato em código */}
-      <div className="absolute inset-x-0 top-0 -z-10 h-[54svh] md:inset-x-auto md:bottom-0 md:right-0 md:top-auto md:h-[96svh] md:w-[min(56vw,860px)]">
-        <CodePortrait src={HERO_PHOTO} className="absolute inset-0" controls={controls} onLayout={onLayout} />
+      <div className="absolute inset-x-0 top-0 -z-10 h-[54svh] max-lg:[@media(max-height:700px)]:top-[52px] max-lg:[@media(max-height:700px)]:h-[28svh] lg:inset-x-auto lg:bottom-0 lg:right-0 lg:top-auto lg:h-[96svh] lg:w-[min(56vw,860px)]">
+        {portrait && <CodePortrait src={HERO_PHOTO} className="absolute inset-0" controls={controls} onLayout={onLayout} />}
         <div ref={hud} className="absolute inset-0">
           <FaceScanHud layout={layout} />
         </div>
@@ -156,28 +177,29 @@ export function Hero({ play }: { play: boolean }) {
       </div>
 
       {/* Leitura: funde a base no mobile */}
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-tinta)_10%,transparent_50%)] md:hidden" />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-tinta)_10%,transparent_50%)] lg:hidden" />
 
       {/* Texto */}
       <div
         data-hero-copy
-        className="relative mx-auto flex w-full max-w-[1440px] flex-col justify-end px-6 pb-10 pt-[42svh] sm:px-10 md:justify-center md:pb-0 md:pt-0 lg:px-16"
+        onFocusCapture={showCopy}
+        className="relative mx-auto flex w-full max-w-[1440px] flex-col justify-end px-6 pb-10 pt-[42svh] max-lg:[@media(max-height:700px)]:pb-6 max-lg:[@media(max-height:700px)]:pt-[39svh] sm:px-10 lg:justify-center lg:pb-0 lg:pt-0 lg:px-16"
       >
         <div className="max-w-[760px]">
-          <p data-hero-fade className="mb-4 font-code text-xs uppercase tracking-[0.18em] text-lavanda sm:text-sm md:mb-6">
+          <p data-hero-fade className="mb-4 font-code text-xs uppercase tracking-[0.18em] text-lavanda sm:text-sm lg:mb-6">
             <span data-hero-eyebrow>{home.hero.eyebrow}</span>
             <span className="cursor-block ml-2" />
           </p>
 
           {/* O "IA" é o destaque; a frase continua inteira para leitor de tela e busca. */}
           <h1 id="hero-title" data-hero-title className="font-brand font-medium text-white">
-            <span data-hero-line className="block text-[clamp(1.3rem,6.1vw,1.75rem)] leading-[1.15] tracking-[-0.03em] md:text-[clamp(1.75rem,3.3vw,3rem)]">
+            <span data-hero-line className="block text-[clamp(1.3rem,6.1vw,3rem)] leading-[1.15] tracking-[-0.03em] lg:text-[clamp(1.75rem,3.3vw,3rem)]">
               {home.hero.titleStart}{" "}
             </span>
-            <span className="mt-1 flex items-baseline gap-[0.16em] text-[clamp(1.5rem,4.6vw,4.2rem)] leading-none tracking-[-0.04em]">
+            <span className="mt-1 flex items-baseline gap-[0.16em] text-[clamp(1.5rem,7vw,4.2rem)] leading-none tracking-[-0.04em] lg:text-[clamp(1.5rem,4.6vw,4.2rem)]">
               <span
                 data-hero-line
-                className="-ml-[0.07em] inline-block bg-gradient-to-r from-roxo to-lavanda bg-clip-text pr-[0.05em] text-[clamp(8.6rem,min(20vw,34svh),18rem)] leading-[0.86] tracking-[-0.06em] text-transparent"
+                className="-ml-[0.07em] inline-block bg-gradient-to-r from-roxo to-lavanda bg-clip-text pr-[0.05em] text-[clamp(7.5rem,min(35vw,24svh),18rem)] leading-[0.86] tracking-[-0.06em] text-transparent lg:text-[clamp(8.6rem,min(20vw,34svh),18rem)]"
               >
                 {home.hero.titleAccent}
               </span>{" "}
@@ -187,15 +209,15 @@ export function Hero({ play }: { play: boolean }) {
             </span>
           </h1>
 
-          <p data-hero-fade className="mt-5 max-w-[500px] font-body text-base leading-relaxed text-white/65 sm:text-lg md:mt-7">
+          <p data-hero-fade className="mt-5 max-w-[500px] font-body text-base leading-relaxed text-white/65 sm:text-lg lg:mt-7">
             {home.hero.subtitle}
           </p>
 
-          <div data-hero-fade className="mt-7 flex flex-wrap items-center gap-2 md:mt-10">
+          <div data-hero-fade className="mt-7 flex flex-wrap items-center gap-x-0 gap-y-2 min-[380px]:gap-x-2 max-lg:[@media(max-height:700px)]:mt-5 lg:mt-10">
             <span data-magnetic className="-m-2 inline-block p-2">
               <a
                 href="#projetos"
-                className="group inline-flex items-center gap-3 rounded-full bg-roxo py-2 pl-6 pr-2 font-body text-sm font-medium text-white press hover:bg-[#8d47ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
+                className="group inline-flex items-center gap-3 rounded-full bg-roxo py-2 pl-4 pr-2 min-[380px]:pl-6 font-body text-sm font-medium text-white press hover:bg-[#8d47ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
               >
                 <span data-magnetic-inner>{home.hero.ctaPrimary}</span>
                 <span className="grid size-9 place-items-center rounded-full bg-white text-tinta transition-transform duration-200 ease-[var(--ease-reveal)] group-hover:rotate-45">
@@ -203,10 +225,10 @@ export function Hero({ play }: { play: boolean }) {
                 </span>
               </a>
             </span>
-            <span data-magnetic className="inline-block p-2">
+            <span data-magnetic className="inline-block py-2 pl-2 min-[380px]:pr-2">
               <a
                 href={`mailto:${site.email}`}
-                className="group inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-[15px] font-body text-sm font-medium text-white press hover:border-lavanda hover:text-lavanda focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
+                className="group inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-[15px] min-[380px]:px-6 font-body text-sm font-medium text-white press hover:border-lavanda hover:text-lavanda focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
               >
                 <span data-magnetic-inner className="inline-flex items-center gap-2">
                   {home.hero.ctaSecondary}

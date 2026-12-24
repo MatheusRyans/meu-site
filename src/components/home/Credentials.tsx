@@ -5,16 +5,16 @@ import { ArrowUpRight, BadgeCheck } from "lucide-react";
 import { home } from "@/content/home";
 import { profile } from "@/content/site";
 import { agentLog } from "@/lib/agents";
-import { EASE, GLYPHS, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { Scanline } from "./Scanline";
 
 /**
- * Certificações como credenciais digitais. Ao rolar, o @data passa um scan
- * lima por cada cartão e o status muda de "VERIFICANDO…" para "VERIFICADO".
+ * Certificados como credenciais digitais. Ao rolar, o @data passa um scan
+ * lima por cada cartão e o selo de verificado aparece.
  */
 export function Credentials() {
   const root = useRef<HTMLElement>(null);
-  const { eyebrow, verifying, verified, linkLabel } = home.credentials;
+  const { eyebrow, verified, linkLabel } = home.credentials;
   const certs = profile.certifications;
 
   useGSAP(
@@ -27,17 +27,16 @@ export function Credentials() {
 
       gsap.from(q("[data-eyebrow]"), {
         scrollTrigger: { trigger: root.current, start: "top 85%" },
-        autoAlpha: 0,
+        opacity: 0,
         y: 8,
         duration: 0.8,
         ease: EASE.out,
       });
 
       const cards = q<HTMLElement>("[data-cred]");
-      gsap.set(cards, { autoAlpha: 0, y: 24 });
+      gsap.set(cards, { opacity: 0, y: 24 });
       gsap.set(q("[data-scanline]"), { yPercent: 0, autoAlpha: 0 });
       gsap.set(q("[data-check]"), { autoAlpha: 0, scale: 0.5 });
-      q<HTMLElement>("[data-status]").forEach((el) => (el.textContent = verifying));
 
       const tl = gsap.timeline({
         defaults: { ease: "none" },
@@ -48,11 +47,10 @@ export function Credentials() {
         const at = i * 0.18;
         const c = gsap.utils.selector(card);
         const cert = certs[i];
-        tl.to(card, { autoAlpha: 1, y: 0, duration: 0.12, ease: "power2.out" }, at)
+        tl.to(card, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, at)
           .set(c("[data-scanline]"), { autoAlpha: 1 }, at + 0.08)
           .to(c("[data-scanline]"), { yPercent: 100, duration: 0.22, ease: "power1.inOut" }, at + 0.08)
           .to(c("[data-scanline]"), { autoAlpha: 0, duration: 0.03 }, at + 0.3)
-          .to(c("[data-status]"), { scrambleText: { text: verified, chars: GLYPHS }, duration: 0.1 }, at + 0.26)
           .to(c("[data-check]"), { autoAlpha: 1, scale: 1, duration: 0.05, ease: "back.out(1.7)" }, at + 0.32)
           .call(
             () => {
@@ -68,7 +66,7 @@ export function Credentials() {
   );
 
   return (
-    <section ref={root} id="certificacoes" aria-labelledby="cred-title" className="relative bg-tinta pb-28 md:pb-40">
+    <section ref={root} id="certificacoes" aria-labelledby="cred-title" className="relative bg-tinta pb-20 md:pb-40">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
         <h2 id="cred-title" data-eyebrow className="mb-10 font-code text-xs uppercase tracking-[0.18em] text-lavanda sm:text-sm md:mb-14">
           {eyebrow}
@@ -79,7 +77,7 @@ export function Credentials() {
             <li
               key={c.href}
               data-cred
-              className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden border border-white/10 bg-[linear-gradient(135deg,rgba(123,47,247,0.10),transparent_45%),rgba(255,255,255,0.02)] p-6"
+              className="group relative flex min-h-[190px] flex-col justify-between gap-5 overflow-hidden border border-white/10 sm:min-h-[260px] bg-[linear-gradient(135deg,rgba(123,47,247,0.10),transparent_45%),rgba(255,255,255,0.02)] p-6"
             >
               <Scanline className="z-10" />
               {/* Brilho holográfico no hover */}
@@ -114,7 +112,7 @@ export function Credentials() {
                 href={c.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex w-fit items-center gap-1.5 font-code text-xs uppercase tracking-[0.14em] text-white/60 transition-colors hover:text-lavanda focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
+                className="-my-3 inline-flex min-h-11 w-fit items-center gap-1.5 font-code text-xs uppercase tracking-[0.14em] text-white/60 transition-colors hover:text-lavanda focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
               >
                 {linkLabel}
                 <ArrowUpRight className="size-3.5" aria-hidden />

@@ -56,7 +56,7 @@ export function Contact() {
       });
       gsap.from(q("[data-contact-fade]"), {
         scrollTrigger: { trigger: q("[data-contact-title]")[0], start: "top 70%" },
-        autoAlpha: 0,
+        opacity: 0,
         y: 20,
         duration: 1,
         stagger: 0.08,
@@ -81,7 +81,7 @@ export function Contact() {
 
       gsap.from(q("[data-footer]"), {
         scrollTrigger: { trigger: q("[data-footer]")[0], start: "top 95%", onEnter: done },
-        autoAlpha: 0,
+        opacity: 0,
         duration: 0.8,
       });
       return () => split.revert();
@@ -90,7 +90,7 @@ export function Contact() {
   );
 
   return (
-    <section ref={root} id="contato" aria-labelledby="contact-title" className="relative overflow-hidden bg-tinta pt-28 md:pt-40">
+    <section ref={root} id="contato" aria-labelledby="contact-title" className="relative overflow-hidden bg-tinta pt-20 md:pt-40">
       {/* Brilho violeta de fundo */}
       <div
         aria-hidden
@@ -124,7 +124,7 @@ export function Contact() {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-code text-xs uppercase tracking-[0.14em] text-white/75 press hover:border-lima hover:text-lima focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 py-2 font-code text-xs uppercase tracking-[0.14em] text-white/75 press hover:border-lima hover:text-lima focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
               >
                 {/* Troca de ícone com blur: lê como uma transformação, não duas peças. */}
                 <span aria-hidden className="grid size-3.5 [&>svg]:col-start-1 [&>svg]:row-start-1 [&>svg]:size-3.5 [&>svg]:transition-[opacity,scale,filter] [&>svg]:duration-200 [&>svg]:ease-[var(--ease-ui)]">
@@ -183,14 +183,14 @@ export function Contact() {
                     }
                   >
                     <span>
-                      {line.prompt && <span className="text-roxo">$ </span>}
+                      {line.prompt && <span className="text-lavanda">$ </span>}
                       <span data-term-line>{line.text}</span>
                     </span>
                   </Reserve>
                 </p>
               ))}
               <p aria-hidden>
-                <span className="text-roxo">$ </span>
+                <span className="text-lavanda">$ </span>
                 <span className="cursor-block" />
               </p>
             </div>
@@ -199,10 +199,10 @@ export function Contact() {
 
         <footer
           data-footer
-          className="mt-28 flex flex-col gap-4 border-t border-white/10 pb-16 pt-8 font-code text-xs uppercase tracking-[0.14em] text-white/40 md:mt-40 md:flex-row md:items-center md:justify-between"
+          className="mt-20 flex flex-col gap-4 border-t border-white/10 pb-16 pt-8 font-code text-xs uppercase tracking-[0.14em] text-white/60 md:mt-40 md:flex-row md:items-center md:justify-between"
         >
           <span>© 2026 {site.nome} · dev.ryans · Salvador, BA</span>
-          <span className="text-white/30">{c.footerBuilt}</span>
+          <span className="text-white/60">{c.footerBuilt}</span>
         </footer>
       </div>
     </section>

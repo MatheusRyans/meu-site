@@ -19,7 +19,7 @@ export const home = {
     items: [
       { value: 3, label: "Projetos entregues", detail: "Synapse · Getrin · AIneedHealth", log: "contando projetos… 03 ok" },
       { value: 2, label: "Hackathons", detail: "1 prêmio · 1 liderança de equipe", log: "contando hackathons… 02 ok" },
-      { value: 4, label: "Certificações", detail: "AWS · Cisco", log: "validando certificações… 04 ok" },
+      { value: 4, label: "Certificados", detail: "AWS · Cisco", log: "validando certificados… 04 ok" },
     ],
   },
   featured: {
@@ -66,7 +66,7 @@ export const home = {
     /** Trajetória como commits, do início (em cima) até hoje (embaixo). date vazio = sem data. */
     commits: [
       { type: "init", message: "Ciência da Computação na UNIFACS", date: "2023" },
-      { type: "cert", message: "AWS Data Engineering · AWS Cloud Foundations", date: "" },
+      { type: "cert", message: "AWS Academy Graduate: Data Engineering e Cloud Foundations (Training Badge)", date: "" },
       { type: "cert", message: "Cisco Cybersecurity Essentials · Cyber Threat Management", date: "" },
       { type: "refactor", message: "troca Ciência da Computação pelo Técnico em Desenvolvimento de Sistemas", date: "2024", detail: "SENAI CIMATEC" },
       { type: "build", message: "Getrin: TCC de gestão de treinamentos industriais", date: "", detail: "SENAI CIMATEC · backend e testes" },
@@ -90,7 +90,6 @@ export const home = {
   },
   credentials: {
     eyebrow: "// credenciais",
-    verifying: "VERIFICANDO…",
     verified: "VERIFICADO",
     linkLabel: "Ver no Credly",
   },
@@ -105,8 +104,6 @@ export const home = {
     terminal: [
       { prompt: true, text: "agent status" },
       { prompt: false, text: "● online · Matheus Ryan · Salvador, BA (BRT)" },
-      { prompt: true, text: "agent chat" },
-      { prompt: false, text: "em breve: converse com o meu agente aqui mesmo" },
     ],
     footerBuilt: "Montado ao vivo por @architect · @designer · @data · @copy",
   },

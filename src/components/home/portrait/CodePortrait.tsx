@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { EffectComposer, Bloom, ChromaticAberration } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { GLYPHS } from "@/lib/motion";
 import { FACE, coverCrop, toBox, type Crop } from "./face";
+
+// Brilho e aberração: arquivo à parte, que o celular nem baixa.
+const PortraitEffects = lazy(() => import("./PortraitEffects"));
 
 /**
  * Retrato em código: a foto é amostrada numa grade e cada célula vira uma
@@ -397,6 +399,7 @@ export default function CodePortrait({ src, className, focus = [0.5, 0.2], contr
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [fontFamily, setFontFamily] = useState<string | null>(null);
   const [visible, setVisible] = useState(true);
+  const [effects] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   const wrap = useRef<HTMLDivElement>(null);
   const stableFocus = useMemo<[number, number]>(() => [focus[0], focus[1]], [focus[0], focus[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -432,17 +435,18 @@ export default function CodePortrait({ src, className, focus = [0.5, 0.2], contr
           flat
           linear
           frameloop={visible ? "always" : "never"}
-          dpr={[1, 1.75]}
+          dpr={[1, effects ? 1.75 : 1.5]}
           camera={{ position: [0, 0, 10], zoom: 1, near: 0.1, far: 100 }}
           gl={{ antialias: false, powerPreference: "high-performance" }}
           onCreated={({ gl }) => gl.setClearColor(new THREE.Color().setRGB(13 / 255, 11 / 255, 20 / 255, THREE.LinearSRGBColorSpace), 1)}
         >
           <PortraitScene img={img} fontFamily={fontFamily} focus={stableFocus} controls={controls} onLayout={onLayout} />
           {/* Grão e vinheta ficam no site inteiro (CSS), senão marcariam a borda do canvas. */}
-          <EffectComposer multisampling={0}>
-            <Bloom mipmapBlur intensity={0.85} luminanceThreshold={0.62} luminanceSmoothing={0.2} radius={0.7} />
-            <ChromaticAberration offset={new THREE.Vector2(0.0007, 0.0005)} radialModulation modulationOffset={0.35} />
-          </EffectComposer>
+          {effects && (
+            <Suspense fallback={null}>
+              <PortraitEffects />
+            </Suspense>
+          )}
         </Canvas>
       )}
     </div>

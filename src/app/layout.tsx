@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, IBM_Plex_Mono, Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Frame } from "@/components/frame/Frame";
 import { SmoothScroll } from "@/components/frame/SmoothScroll";
 import { Cursor } from "@/components/frame/Cursor";
@@ -13,20 +13,6 @@ const space = Space_Grotesk({
   display: "swap",
 });
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-// Fontes da marca dev.ryans (usadas pelo novo layout).
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
 const jetbrains = JetBrains_Mono({
@@ -48,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${space.variable} ${dmSans.variable} ${plexMono.variable} ${inter.variable} ${jetbrains.variable}`}
+      className={`${space.variable} ${inter.variable} ${jetbrains.variable}`}
     >
       <body>
         {/* Sem JavaScript, as seções reveladas na rolagem ficam visíveis e o preloader não cobre a página */}

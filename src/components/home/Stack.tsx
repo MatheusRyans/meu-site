@@ -3,7 +3,7 @@
 import { Fragment, useRef } from "react";
 import { home } from "@/content/home";
 import { agentLog } from "@/lib/agents";
-import { EASE, GLYPHS, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -25,14 +25,14 @@ export function Stack() {
 
       gsap.from(q("[data-eyebrow]"), {
         scrollTrigger: { trigger: root.current, start: "top 85%" },
-        autoAlpha: 0,
+        opacity: 0,
         y: 8,
         duration: 0.8,
         ease: EASE.out,
       });
       gsap.from(q("[data-stack-title]"), {
         scrollTrigger: { trigger: root.current, start: "top 80%" },
-        autoAlpha: 0,
+        opacity: 0,
         y: 30,
         duration: 1.1,
         ease: "expo.out",
@@ -42,9 +42,9 @@ export function Stack() {
       const links = q<HTMLElement>("[data-link]");
       const groups = q<HTMLElement>("[data-links]");
       gsap.set(q("[data-layer-frame]"), { clipPath: "inset(0% 100% 0% 0%)" });
-      gsap.set(q("[data-layer-name]"), { autoAlpha: 0 });
-      gsap.set(q("[data-layer-role]"), { autoAlpha: 0 });
-      gsap.set(q("[data-mod]"), { autoAlpha: 0, y: 6 });
+      gsap.set(q("[data-layer-name]"), { opacity: 0 });
+      gsap.set(q("[data-layer-role]"), { opacity: 0 });
+      gsap.set(q("[data-mod]"), { opacity: 0, y: 6 });
       gsap.set(q("[data-bar]"), { scaleX: 0 });
       gsap.set(links, { scaleY: 0, transformOrigin: "50% 0%" });
 
@@ -60,12 +60,10 @@ export function Stack() {
       rows.forEach((row, i) => {
         const at = (i / rows.length) * 0.9;
         const r = gsap.utils.selector(row);
-        const name = r<HTMLElement>("[data-layer-name]")[0];
         tl.to(r("[data-layer-frame]"), { clipPath: "inset(0% 0% 0% 0%)", duration: 0.08, ease: "power1.inOut" }, at)
-          .to(name, { autoAlpha: 1, duration: 0.01 }, at)
-          .to(name, { scrambleText: { text: name.dataset.text ?? "", chars: GLYPHS }, duration: 0.08 }, at)
-          .to(r("[data-layer-role]"), { autoAlpha: 1, duration: 0.05 }, at + 0.05)
-          .to(r("[data-mod]"), { autoAlpha: 1, y: 0, duration: 0.03, stagger: 0.012 }, at + 0.04)
+          .to(r("[data-layer-name]"), { opacity: 1, duration: 0.05 }, at)
+          .to(r("[data-layer-role]"), { opacity: 1, duration: 0.05 }, at + 0.05)
+          .to(r("[data-mod]"), { opacity: 1, y: 0, duration: 0.03, stagger: 0.012 }, at + 0.04)
           .to(r("[data-bar]"), { scaleX: 1, duration: 0.04, stagger: 0.012 }, at + 0.05);
         if (groups[i]) tl.to(groups[i].querySelectorAll("[data-link]"), { scaleY: 1, duration: 0.05, stagger: 0.01 }, at + 0.12);
       });
@@ -75,7 +73,7 @@ export function Stack() {
   );
 
   return (
-    <section ref={root} id="stack" aria-labelledby="stack-title" className="relative bg-tinta py-28 md:py-40">
+    <section ref={root} id="stack" aria-labelledby="stack-title" className="relative bg-tinta py-20 md:py-40">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
         <p data-eyebrow className="mb-6 font-code text-xs uppercase tracking-[0.18em] text-lavanda sm:text-sm">
           {eyebrow}
@@ -97,14 +95,11 @@ export function Stack() {
                   className="grid gap-5 border border-white/10 bg-white/[0.02] p-5 sm:p-7 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:items-center md:gap-10"
                 >
                   <div>
-                    <p className="font-code text-xs uppercase tracking-[0.14em] text-white/35">L{pad(i + 1)}</p>
+                    <p className="font-code text-xs uppercase tracking-[0.14em] text-white/60">L{pad(i + 1)}</p>
                     <h3 className="mt-2 font-body text-lg font-medium text-white sm:text-xl">
-                      <span className="sr-only">{layer.name}</span>
-                      <span data-layer-name data-text={layer.name} aria-hidden>
-                        {layer.name}
-                      </span>
+                      <span data-layer-name>{layer.name}</span>
                     </h3>
-                    <p data-layer-role className="mt-1 font-body text-sm text-white/45">
+                    <p data-layer-role className="mt-1 font-body text-sm text-white/60">
                       {layer.role}
                     </p>
                   </div>
@@ -124,7 +119,7 @@ export function Stack() {
               </div>
 
               {i < layers.length - 1 && (
-                <div data-links aria-hidden className="relative h-12 md:ml-[340px]">
+                <div data-links aria-hidden className="relative h-8 md:h-12 md:ml-[340px]">
                   {["18%", "50%", "82%"].map((x, k) => (
                     <span
                       key={x}

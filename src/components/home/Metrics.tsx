@@ -3,8 +3,7 @@
 import { useRef } from "react";
 import { home } from "@/content/home";
 import { agentLog } from "@/lib/agents";
-import { GLYPHS, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
-import { Reserve } from "@/components/ui/Reserve";
+import { gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { Scanline } from "./Scanline";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -13,7 +12,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * Faixa de números, "montada por agentes" conforme a rolagem:
  * 1. @architect desenha o blueprint (grade e caixas tracejadas).
  * 2. @designer renderiza cada card (uma linha lima varre de cima para baixo).
- * 3. @data decodifica e conta cada número; @copy escreve os rótulos.
+ * 3. @data e @copy registram números e rótulos no log.
  * 4. O blueprint se dissolve e fica só o site pronto.
  * Tudo preso ao scroll (scrub): rolar para cima desmonta.
  */
@@ -24,8 +23,6 @@ export function Metrics() {
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
-      const counts = q<HTMLElement>("[data-count]");
-      const labels = q<HTMLElement>("[data-label]");
 
       if (prefersReducedMotion()) {
         gsap.set(q("[data-bp-wrap], [data-agent-chip], [data-scanline]"), { autoAlpha: 0 });
@@ -75,22 +72,8 @@ export function Metrics() {
       });
       tl.call(log("designer", "renderizando cards · tokens roxo/lima", "metrics-render"), [], 0.45);
 
-      // 3. Números e rótulos.
-      counts.forEach((el, i) => {
-        const value = Number(el.dataset.value);
-        const n = { v: 0 };
-        el.textContent = "00";
-        const at = 0.55 + i * 0.08;
-        tl.to(n, { v: value, duration: 0.3, onUpdate: () => (el.textContent = pad(Math.round(n.v))) }, at).call(
-          log("data", items[i].log, `metrics-count-${i}`),
-          [],
-          at + 0.3,
-        );
-      });
-      labels.forEach((el, i) => {
-        el.textContent = "";
-        tl.to(el, { scrambleText: { text: el.dataset.text ?? "", chars: GLYPHS }, duration: 0.25 }, 0.62 + i * 0.08);
-      });
+      // 3. Cada número entra no log quando o card aparece.
+      items.forEach((item, i) => tl.call(log("data", item.log, `metrics-count-${i}`), [], 0.85 + i * 0.05));
       tl.call(log("copy", "escrevendo rótulos · ok", "metrics-copy"), [], 1);
 
       // 4. O andaime some.
@@ -102,7 +85,7 @@ export function Metrics() {
   );
 
   return (
-    <section ref={root} aria-labelledby="metrics-title" className="relative overflow-hidden bg-tinta py-28 md:py-40">
+    <section ref={root} aria-labelledby="metrics-title" className="relative overflow-hidden bg-tinta py-20 md:py-40">
       <div data-bp-grid aria-hidden className="blueprint-grid pointer-events-none absolute inset-0" />
 
       <div className="relative mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
@@ -144,11 +127,11 @@ export function Metrics() {
               {/* Card renderizado */}
               <div
                 data-card
-                className="relative flex min-h-[240px] flex-col justify-between gap-8 border border-white/10 bg-white/[0.025] p-6 sm:p-8 md:min-h-[300px]"
+                className="relative flex min-h-[180px] flex-col justify-between gap-6 border border-white/10 bg-white/[0.025] p-6 sm:p-8 md:min-h-[300px]"
               >
                 <Scanline />
                 <div className="flex items-center justify-between font-code text-xs uppercase tracking-[0.14em]">
-                  <span className="text-white/35">{pad(i + 1)}</span>
+                  <span className="text-white/60">{pad(i + 1)}</span>
                   <span data-agent-chip aria-hidden className="rounded-full border border-lima/30 px-2 py-0.5 text-lima/80">
                     @data
                   </span>
@@ -158,18 +141,12 @@ export function Metrics() {
                   {item.value} {item.label}: {item.detail}
                 </p>
                 <p aria-hidden className="font-brand text-[clamp(5rem,10vw,9rem)] font-medium leading-[0.85] tracking-[-0.05em] text-white tabular-nums">
-                  <span data-count data-value={item.value}>
-                    {pad(item.value)}
-                  </span>
+                  {pad(item.value)}
                 </p>
 
                 <div aria-hidden>
-                  <Reserve ghost={item.label} className="font-body text-lg text-white sm:text-xl">
-                    <span data-label data-text={item.label}>
-                      {item.label}
-                    </span>
-                  </Reserve>
-                  <p className="mt-1 font-code text-xs uppercase tracking-[0.12em] text-white/45">{item.detail}</p>
+                  <p className="font-body text-lg text-white sm:text-xl">{item.label}</p>
+                  <p className="mt-1 font-code text-xs uppercase tracking-[0.12em] text-white/60">{item.detail}</p>
                 </div>
               </div>
             </li>

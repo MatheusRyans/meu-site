@@ -202,8 +202,8 @@ function CommandBar({ pathname }: { pathname: string }) {
           </Link>
 
           {/* Desktop */}
-          <nav aria-label="Principal" className="hidden items-center gap-6 text-[12px] tracking-[0.06em] md:flex lg:gap-8">
-            <ul className="flex items-center gap-5 lg:gap-7">
+          <nav aria-label="Principal" className="hidden items-center gap-6 text-[12px] tracking-[0.06em] lg:flex xl:gap-8">
+            <ul className="flex items-center gap-5 xl:gap-7">
               {SECTIONS.map((id) => {
                 const current = isHome && active === id;
                 return (
@@ -274,7 +274,7 @@ function CommandBar({ pathname }: { pathname: string }) {
             onClick={() => setOpen(true)}
             aria-expanded={open}
             aria-controls="nav-terminal"
-            className="press flex shrink-0 items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-[12px] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima md:hidden"
+            className="press flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-[12px] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima lg:hidden"
           >
             <span aria-hidden className="text-lima">
               &gt;_
@@ -292,7 +292,7 @@ function CommandBar({ pathname }: { pathname: string }) {
         aria-label="Menu"
         inert={!open}
         data-open={open ? "" : undefined}
-        className="nav-term fixed inset-0 z-[60] flex flex-col bg-tinta font-code md:hidden"
+        className="nav-term fixed inset-0 z-[60] flex flex-col bg-tinta font-code lg:hidden"
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.06] px-6 text-[13px] sm:px-10">
           <span className="flex items-center gap-2.5">
@@ -306,16 +306,16 @@ function CommandBar({ pathname }: { pathname: string }) {
               setOpen(false);
               menuButton.current?.focus();
             }}
-            className="press rounded-full border border-white/20 px-4 py-2 text-[12px] text-white/75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
+            className="press min-h-11 rounded-full border border-white/20 px-4 py-2 text-[12px] text-white/75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
           >
-            <span className="text-white/40">[esc]</span> fechar
+            <span className="text-white/60">[esc]</span> fechar
           </button>
         </div>
 
         <div className="flex flex-1 flex-col gap-8 overflow-y-auto px-6 py-8 sm:px-10">
           <div>
-            <p data-line style={{ "--i": 0 } as React.CSSProperties} className="text-sm text-white/40">
-              <span className="text-roxo">$ </span>ls ~/
+            <p data-line style={{ "--i": 0 } as React.CSSProperties} className="text-sm text-white/60">
+              <span className="text-lavanda">$ </span>ls ~/
             </p>
             <ul className="mt-3">
               {SECTIONS.map((id, i) => (
@@ -337,8 +337,8 @@ function CommandBar({ pathname }: { pathname: string }) {
           </div>
 
           <div data-line style={{ "--i": 5 } as React.CSSProperties}>
-            <p className="text-sm text-white/40">
-              <span className="text-roxo">$ </span>open perfil-tecnico
+            <p className="text-sm text-white/60">
+              <span className="text-lavanda">$ </span>open perfil-tecnico
             </p>
             <Link
               href="/perfil-tecnico"
@@ -350,8 +350,8 @@ function CommandBar({ pathname }: { pathname: string }) {
           </div>
 
           <div data-line style={{ "--i": 6 } as React.CSSProperties}>
-            <p className="text-sm text-white/40">
-              <span className="text-roxo">$ </span>links --social
+            <p className="text-sm text-white/60">
+              <span className="text-lavanda">$ </span>links --social
             </p>
             <ul className="mt-3 flex gap-3">
               {SOCIAL.map(({ label, name, href, Logo }) => (
@@ -372,7 +372,7 @@ function CommandBar({ pathname }: { pathname: string }) {
           </div>
 
           <p data-line style={{ "--i": 7 } as React.CSSProperties} aria-hidden className="mt-auto text-sm">
-            <span className="text-roxo">$ </span>
+            <span className="text-lavanda">$ </span>
             <span className="cursor-block" />
           </p>
         </div>

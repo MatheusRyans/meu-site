@@ -82,7 +82,7 @@ function Whoami() {
   }, [play]);
 
   const action = (
-    <div className="flex items-center gap-2 font-code text-xs uppercase tracking-[0.14em] text-white/45">
+    <div className="flex items-center gap-2 font-code text-xs uppercase tracking-[0.14em] text-white/60">
       <button
         type="button"
         onClick={() => {
@@ -277,7 +277,7 @@ export function TerminalProfile() {
               <dl className="grid gap-3">
                 {profile.stats.map((s) => (
                   <div key={s.label} className="grid grid-cols-[104px_minmax(0,1fr)] items-baseline gap-3">
-                    <dt className="font-code text-xs uppercase tracking-[0.16em] text-white/45">{s.label}</dt>
+                    <dt className="font-code text-xs uppercase tracking-[0.16em] text-white/60">{s.label}</dt>
                     <dd className="font-body text-sm text-white">{s.value}</dd>
                   </div>
                 ))}
@@ -312,7 +312,7 @@ export function TerminalProfile() {
                         (i === 0 ? "bg-lima shadow-[0_0_10px_rgba(200,255,46,0.6)]" : "bg-lavanda/60")
                       }
                     />
-                    <p className="font-code text-xs uppercase tracking-[0.14em] text-white/45">{e.period}</p>
+                    <p className="font-code text-xs uppercase tracking-[0.14em] text-white/60">{e.period}</p>
                     <p className="mt-1 font-body text-[15px] leading-snug text-white">{e.course}</p>
                     {(e.school || e.note) && (
                       <p className="mt-0.5 font-code text-xs text-white/55">
@@ -324,7 +324,7 @@ export function TerminalProfile() {
               </ol>
             </Panel>
 
-            <Panel id="certs" title="certificações">
+            <Panel id="certs" title="certificados">
               <ul className="space-y-3">
                 {profile.certifications.map((c) => (
                   <li key={c.href}>
@@ -335,7 +335,7 @@ export function TerminalProfile() {
                       className={"group flex items-start justify-between gap-3 " + focusRing}
                     >
                       <span>
-                        <span className="block font-code text-xs uppercase tracking-[0.14em] text-white/45">
+                        <span className="block font-code text-xs uppercase tracking-[0.14em] text-white/60">
                           {c.org}
                         </span>
                         <span className="mt-0.5 block font-body text-sm text-white transition-colors group-hover:text-lavanda">
@@ -360,11 +360,11 @@ export function TerminalProfile() {
                 {home.stack.layers.map((layer, i) => (
                   <li key={layer.name} className="grid gap-2 py-3 first:pt-0 last:pb-0 md:grid-cols-[200px_minmax(0,1fr)] md:gap-6">
                     <div>
-                      <p className="font-code text-xs uppercase tracking-[0.16em] text-white/40">
+                      <p className="font-code text-xs uppercase tracking-[0.16em] text-white/60">
                         {String(i + 1).padStart(2, "0")}
                       </p>
                       <p className="font-body text-[15px] text-white">{layer.name}</p>
-                      <p className="mt-0.5 font-body text-xs leading-snug text-white/50">{layer.role}</p>
+                      <p className="mt-0.5 font-body text-xs leading-snug text-white/60">{layer.role}</p>
                     </div>
                     <ul className="flex flex-wrap content-start gap-1.5" aria-label={layer.name}>
                       {layer.modules.map((m) => (
@@ -407,14 +407,14 @@ export function TerminalProfile() {
                           {p.name}
                         </span>
                         <ArrowUpRight
-                          className="size-4 shrink-0 text-white/40 transition-[translate,color] duration-200 ease-[var(--ease-ui)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lavanda"
+                          className="size-4 shrink-0 text-white/60 transition-[translate,color] duration-200 ease-[var(--ease-ui)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lavanda"
                           aria-hidden
                         />
                       </span>
                       <span className="mt-2 font-code text-xs uppercase tracking-[0.14em] text-lima">
                         {p.highlight}
                       </span>
-                      <span className="mt-0.5 font-code text-xs uppercase tracking-[0.12em] text-white/45">
+                      <span className="mt-0.5 font-code text-xs uppercase tracking-[0.12em] text-white/60">
                         {p.context}
                       </span>
                       <span className="mt-3 flex-1 font-body text-[13px] leading-relaxed text-white/65">{p.summary}</span>
@@ -452,7 +452,7 @@ export function TerminalProfile() {
           >
             religar
           </button>
-          <p className="font-code text-xs uppercase tracking-[0.16em] text-white/35">ou aperte qualquer tecla</p>
+          <p className="font-code text-xs uppercase tracking-[0.16em] text-white/60">ou aperte qualquer tecla</p>
         </div>
       )}
     </main>

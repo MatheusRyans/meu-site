@@ -29,8 +29,8 @@
 
   /* Tipografia */
   --font-display: var(--font-space), system-ui, sans-serif;
-  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-editorial: var(--font-space), system-ui, sans-serif;
 
   /* Motion */
@@ -428,4 +428,9 @@ a:hover > .gallery-art {
 .split-line-mask {
   padding-bottom: 0.2em;
   margin-bottom: -0.2em;
+}
+
+/* Teclado: o que recebe foco aparece, mesmo antes da animação da rolagem. */
+:is([data-fade], [data-cred], [data-contact-fade]):focus-within {
+  opacity: 1 !important;
 }

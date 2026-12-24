@@ -10,7 +10,7 @@ export const site = {
   nome: "Matheus Ryan",
   /** Endereço público (canonical, sitemap e capas). Troque aqui se mudar de domínio. */
   url: "https://devmatheusyan.vercel.app",
-  titulo: "Matheus Ryan | Java Developer in Training",
+  titulo: "Matheus Ryan | Engenharia de software · IA aplicada",
   headline: "Java Developer in Training | POO • Spring Boot • SQL",
   bio: "Estudante de Desenvolvimento de Sistemas e Engenharia de Software. Membro da Diretoria de Projetos da LAMIT. Apaixonado por IA e por tudo que ela pode facilitar na nossa vida.",
   email: "matheusryanprof@gmail.com",
@@ -318,7 +318,7 @@ export const profile = {
   certifications: [
     {
       period: "Credly",
-      title: "AWS Data Engineering",
+      title: "AWS Academy Graduate - Data Engineering - Training Badge",
       org: "AWS",
       href: "https://www.credly.com/badges/652ca51e-4908-4cd7-b660-a231fdb34327/public_url",
       tags: ["AWS", "Dados"],
@@ -326,7 +326,7 @@ export const profile = {
     },
     {
       period: "Credly",
-      title: "AWS Cloud Foundations",
+      title: "AWS Academy Graduate - Cloud Foundations - Training Badge",
       org: "AWS",
       href: "https://www.credly.com/badges/a3f892e8-7107-478c-bb03-96056cb25fad/public_url",
       tags: ["AWS", "Cloud"],

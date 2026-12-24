@@ -4,8 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { home } from "@/content/home";
 import { agentLog } from "@/lib/agents";
-import { EASE, GLYPHS, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
-import { Reserve } from "@/components/ui/Reserve";
+import { EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { Scanline } from "./Scanline";
 
 /** Hash curto e estável (decorativo), no formato de um commit. */
@@ -23,7 +22,7 @@ function shortHash(text: string) {
  * 1. Manifesto gigante: cada palavra acende conforme a rolagem (@copy).
  * 2. Foto do evento, renderizada pelo @designer com a linha lima.
  * 3. Trajetória como git log: a branch lima se desenha e cada commit é
- *    escrito ao passar (hash e mensagem decodificam).
+ *    escrito ao passar (o hash decodifica).
  */
 export function About() {
   const root = useRef<HTMLElement>(null);
@@ -46,7 +45,7 @@ export function About() {
       // 1. Manifesto.
       gsap.from(q("[data-eyebrow]"), {
         scrollTrigger: { trigger: q("[data-manifesto]")[0], start: "top 85%" },
-        autoAlpha: 0,
+        opacity: 0,
         y: 8,
         duration: 0.8,
         ease: EASE.out,
@@ -80,9 +79,7 @@ export function About() {
       const commitEls = q<HTMLElement>("[data-commit]");
       gsap.set(q("[data-branch]"), { scaleY: 0, transformOrigin: "50% 0%" });
       gsap.set(q("[data-node]"), { scale: 0.5, autoAlpha: 0 });
-      gsap.set(q("[data-commit-body]"), { autoAlpha: 0, x: -10 });
-      const msgs = q<HTMLElement>("[data-msg]");
-      msgs.forEach((el) => (el.textContent = ""));
+      gsap.set(q("[data-commit-body]"), { opacity: 0, x: -10 });
 
       const log = gsap.timeline({
         defaults: { ease: "none" },
@@ -95,9 +92,8 @@ export function About() {
         const c = gsap.utils.selector(el);
         log
           .to(c("[data-node]"), { scale: 1, autoAlpha: 1, duration: 0.05, ease: "back.out(1.7)" }, at)
-          .to(c("[data-commit-body]"), { autoAlpha: 1, x: 0, duration: 0.06 }, at)
-          .to(c("[data-hash]"), { scrambleText: { text: rows[i].hash, chars: "0123456789abcdef" }, duration: 0.08 }, at)
-          .to(msgs[i], { scrambleText: { text: msgs[i].dataset.text ?? "", chars: GLYPHS }, duration: 0.1 }, at + 0.02);
+          .to(c("[data-commit-body]"), { opacity: 1, x: 0, duration: 0.06 }, at)
+          .to(c("[data-hash]"), { scrambleText: { text: rows[i].hash, chars: "0123456789abcdef" }, duration: 0.08 }, at);
       });
       log.call(once(log, "copy", `trajetória escrita · ${commitEls.length} commits`, "about-log-end"), [], 0.98);
     },
@@ -107,7 +103,7 @@ export function About() {
   let wordIndex = 0;
 
   return (
-    <section ref={root} id="sobre" aria-labelledby="sobre-title" className="relative bg-tinta py-28 md:py-40">
+    <section ref={root} id="sobre" aria-labelledby="sobre-title" className="relative bg-tinta py-20 md:py-40">
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-16">
         {/* Manifesto */}
         <div data-manifesto>
@@ -137,7 +133,7 @@ export function About() {
         </div>
 
         {/* Foto + trajetória */}
-        <div className="mt-24 grid gap-14 md:mt-36 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 lg:gap-24">
+        <div className="mt-16 grid gap-12 md:mt-36 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 lg:gap-24">
           <figure data-photo-wrap className="md:sticky md:top-[12svh] md:self-start">
             <div className="relative overflow-hidden border border-white/10">
               <div data-photo className="relative" style={{ aspectRatio: `${photo.w} / ${photo.h}` }}>
@@ -156,13 +152,13 @@ export function About() {
             </div>
             <figcaption className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-code text-xs uppercase tracking-[0.14em]">
               <span className="text-white/75">{photo.caption}</span>
-              <span className="text-white/40">{photo.place}</span>
+              <span className="text-white/60">{photo.place}</span>
             </figcaption>
           </figure>
 
           <div data-gitlog>
-            <p className="mb-8 font-code text-xs text-white/40 sm:text-sm">
-              <span className="text-roxo">$ </span>
+            <p className="mb-8 font-code text-xs text-white/60 sm:text-sm">
+              <span className="text-lavanda">$ </span>
               {logTitle}
             </p>
             <ol className="relative">
@@ -179,7 +175,7 @@ export function About() {
                       <span data-hash aria-hidden className="text-lavanda">
                         {c.hash}
                       </span>
-                      {c.date && <span className="uppercase text-white/45">{c.date}</span>}
+                      {c.date && <span className="uppercase text-white/60">{c.date}</span>}
                       {i === rows.length - 1 && (
                         <span aria-hidden className="rounded-full border border-lima/40 px-2 py-px text-xs uppercase text-lima">
                           HEAD → main
@@ -187,24 +183,10 @@ export function About() {
                       )}
                     </p>
                     <p className="mt-2 font-body text-base text-white sm:text-lg">
-                      <Reserve
-                        ghost={
-                          <>
-                            <span className="font-code text-sm sm:text-base">{c.type}: </span>
-                            {c.message}
-                          </>
-                        }
-                      >
-                        <span>
-                          <span className="font-code text-sm text-roxo sm:text-base">{c.type}: </span>
-                          <span className="sr-only">{c.message}</span>
-                          <span data-msg data-text={c.message} aria-hidden>
-                            {c.message}
-                          </span>
-                        </span>
-                      </Reserve>
+                      <span className="font-code text-sm text-lavanda sm:text-base">{c.type}: </span>
+                      {c.message}
                     </p>
-                    {"detail" in c && c.detail && <p className="mt-1 font-body text-sm text-white/45">{c.detail}</p>}
+                    {"detail" in c && c.detail && <p className="mt-1 font-body text-sm text-white/60">{c.detail}</p>}
                   </div>
                 </li>
               ))}

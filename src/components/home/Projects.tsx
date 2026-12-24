@@ -7,9 +7,8 @@ import { ArrowUpRight } from "lucide-react";
 import { home } from "@/content/home";
 import { getProject, type Project } from "@/content/site";
 import { agentLog } from "@/lib/agents";
-import { EASE, GLYPHS, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { useMagnetic } from "@/lib/useMagnetic";
-import { Reserve } from "@/components/ui/Reserve";
 import { Scanline } from "./Scanline";
 
 type Rect = [x: number, y: number, w: number, h: number];
@@ -63,7 +62,7 @@ export function Projects() {
       // Título da seção.
       gsap.from(q("[data-eyebrow]"), {
         scrollTrigger: { trigger: root.current, start: "top 85%" },
-        autoAlpha: 0,
+        opacity: 0,
         y: 8,
         duration: 0.8,
         ease: EASE.out,
@@ -75,15 +74,13 @@ export function Projects() {
       cards.forEach((card, i) => {
         const { navLabel, slug } = list[i].project;
         const c = gsap.utils.selector(card);
-        const title = c<HTMLElement>("[data-title]")[0];
-        title.textContent = "";
 
         gsap.set(c("[data-wire-rect]"), { scale: 0, transformOrigin: "0% 0%" });
         gsap.set(c("[data-wire-tag]"), { autoAlpha: 0 });
         gsap.set(c("[data-shot]"), { clipPath: "inset(0% 0% 100% 0%)" });
         gsap.set(c("[data-scanline]"), { yPercent: 0, autoAlpha: 0 });
-        gsap.set(c("[data-fade]"), { autoAlpha: 0, y: 16 });
-        gsap.set(c("[data-tag]"), { autoAlpha: 0, y: 8 });
+        gsap.set(c("[data-fade], [data-title]"), { opacity: 0, y: 16 });
+        gsap.set(c("[data-tag]"), { opacity: 0, y: 8 });
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
@@ -108,9 +105,9 @@ export function Projects() {
           .call(log("architect", `wireframe ${slug} · ${rects.length} blocos`, `proj-wire-${slug}`), [], 0.2);
 
         // 2. @copy: título e textos.
-        tl.to(title, { scrambleText: { text: navLabel, chars: GLYPHS }, duration: 0.3 }, 0.15)
-          .to(c("[data-fade]"), { autoAlpha: 1, y: 0, duration: 0.2, stagger: 0.05, ease: "power2.out" }, 0.25)
-          .call(log("copy", `título "${navLabel}" decodificado`, `proj-copy-${slug}`), [], 0.45);
+        tl.to(c("[data-title]"), { opacity: 1, y: 0, duration: 0.15, ease: "power2.out" }, 0.1)
+          .to(c("[data-fade]"), { opacity: 1, y: 0, duration: 0.2, stagger: 0.05, ease: "power2.out" }, 0.15)
+          .call(log("copy", `título "${navLabel}" escrito`, `proj-copy-${slug}`), [], 0.45);
 
         // 3. @designer: o print renderiza sobre o wireframe.
         tl.set(c("[data-scanline]"), { autoAlpha: 1 }, 0.4)
@@ -121,7 +118,7 @@ export function Projects() {
           .call(log("designer", `renderizando ${host(list[i].project.ctaHref)}`, `proj-render-${slug}`), [], 0.6);
 
         // 4. @data: tags e prêmio.
-        tl.to(c("[data-tag]"), { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.03, ease: "power2.out" }, 0.6)
+        tl.to(c("[data-tag]"), { opacity: 1, y: 0, duration: 0.12, stagger: 0.03, ease: "power2.out" }, 0.6)
           .to(c("[data-agent-chip]"), { autoAlpha: 0, duration: 0.1 }, 0.9)
           .call(log("data", `stack e prêmio de ${navLabel} verificados`, `proj-data-${slug}`), [], 0.9);
       });
@@ -157,7 +154,7 @@ export function Projects() {
           >
             {eyebrow}
           </h2>
-          <span className="font-code text-xs uppercase tracking-[0.18em] text-white/35">({pad(list.length)})</span>
+          <span className="font-code text-xs uppercase tracking-[0.18em] text-white/60">({pad(list.length)})</span>
         </div>
 
         <div>
@@ -179,7 +176,7 @@ export function Projects() {
                   {/* Informações */}
                   <div className="flex min-w-0 flex-col justify-between gap-8">
                     <div className="flex items-center justify-between font-code text-xs uppercase tracking-[0.14em]">
-                      <span className="text-white/35">
+                      <span className="text-white/60">
                         {pad(i + 1)} / {pad(list.length)}
                       </span>
                       <span data-agent-chip aria-hidden className="rounded-full border border-lima/30 px-2 py-0.5 text-lima/80">
@@ -193,12 +190,9 @@ export function Projects() {
                         {award}
                       </p>
                       <h3 id={`proj-${project.slug}`} className="font-brand text-[clamp(2.75rem,min(6vw,10svh),6.5rem)] font-medium leading-[0.9] tracking-[-0.045em] text-white">
-                        <span className="sr-only">{project.navLabel}</span>
-                        <Reserve ghost={project.navLabel}>
-                          <span data-title aria-hidden>
-                            {project.navLabel}
-                          </span>
-                        </Reserve>
+                        <span data-title className="block">
+                          {project.navLabel}
+                        </span>
                       </h3>
                       <p data-fade className="mt-4 font-body text-lg text-white/85 sm:text-xl">
                         {project.titleLines.join(" ")}
@@ -254,7 +248,7 @@ export function Projects() {
                           <span className="size-2 rounded-full bg-white/15" />
                           <span className="size-2 rounded-full bg-white/15" />
                         </span>
-                        <span className="truncate font-code text-xs tracking-[0.06em] text-white/40 sm:text-xs">
+                        <span className="truncate font-code text-xs tracking-[0.06em] text-white/60 sm:text-xs">
                           {host(project.ctaHref)}
                         </span>
                       </div>

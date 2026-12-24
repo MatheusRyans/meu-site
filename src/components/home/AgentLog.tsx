@@ -35,7 +35,7 @@ export function AgentLog({ show }: { show: boolean }) {
       {last && (
         <p key={last.id} data-log-row className="flex max-w-[42vw] gap-2 whitespace-nowrap">
           <span style={{ color: AGENTS[last.agent].color }}>{AGENTS[last.agent].name}</span>
-          <span className="text-white/30">→</span>
+          <span className="text-white/60">→</span>
           <span data-log-new className="truncate text-white/70">
             {last.text}
           </span>
