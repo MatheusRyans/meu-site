@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HomeExperience } from "@/components/gallery/HomeExperience";
+import { HomeClient } from "@/components/home/HomeClient";
 import { profile, site } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -26,7 +26,7 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
       />
-      <HomeExperience />
+      <HomeClient />
     </>
   );
 }

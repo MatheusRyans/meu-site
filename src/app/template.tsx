@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 
 /**
  * Transição entre páginas: fade + leve subida (em CSS).
- * A home fica de fora: ela é `position: fixed`, e um ancestral com transform
- * vira a referência dela e a colapsa até a animação acabar (salto de layout).
+ * A home fica de fora: um ancestral com transform quebraria o `position: fixed`
+ * dos pins do ScrollTrigger e do preloader.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const isHome = usePathname() === "/";

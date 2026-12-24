@@ -1,0 +1,199 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { home } from "@/content/home";
+import { site } from "@/content/site";
+import { EASE, GLYPHS, ScrollTrigger, SplitText, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { useMagnetic } from "@/lib/useMagnetic";
+import { agentLog } from "@/lib/agents";
+import type { PortraitControls } from "./portrait/CodePortrait";
+import { FaceScanHud, type HudLayout } from "./portrait/FaceScanHud";
+import type { Crop } from "./portrait/face";
+
+// WebGL só no cliente.
+const CodePortrait = dynamic(() => import("./portrait/CodePortrait"), { ssr: false });
+
+export const HERO_PHOTO = "/hero/matheus.webp";
+
+/**
+ * Hero: texto à esquerda e o retrato em código à direita.
+ * 1. Fim do preloader → letras surgem, título entra, scanner facial liga.
+ * 2. Scroll → hero fica preso; uma onda nasce no rosto e troca as letras
+ *    pela foto real; depois a página segue.
+ */
+export function Hero({ play }: { play: boolean }) {
+  const root = useRef<HTMLElement>(null);
+  const hud = useRef<HTMLDivElement>(null);
+  const controls = useRef<PortraitControls>({ intro: 0, wave: 0, scan: 0 });
+  const [layout, setLayout] = useState<HudLayout>(null);
+
+  const onLayout = useCallback((crop: Crop, W: number, H: number) => {
+    setLayout((prev) =>
+      prev && prev.W === W && prev.H === H && prev.crop.sx === crop.sx && prev.crop.sy === crop.sy ? prev : { crop, W, H },
+    );
+  }, []);
+
+  useMagnetic(root);
+
+  // Estado inicial (antes de pintar).
+  useGSAP(
+    () => {
+      gsap.set("[data-hero-fade]", { autoAlpha: 0, y: 24 });
+      gsap.set("[data-hero-title]", { autoAlpha: 0 });
+    },
+    { scope: root },
+  );
+
+  // HUD do rosto escondido até o scanner ligar (reaplicado se o layout mudar).
+  useGSAP(
+    () => {
+      if (!layout || controls.current.scan >= 1) return;
+      gsap.set("[data-scan-box], [data-scan-mesh], [data-scan-points] > g", { autoAlpha: 0 });
+    },
+    { scope: root, dependencies: [layout] },
+  );
+
+  // Entrada do texto e do retrato + pin com a onda (não depende do layout do HUD).
+  useGSAP(
+    () => {
+      if (!play) return;
+      const reduce = prefersReducedMotion();
+      const c = controls.current;
+
+      const split = SplitText.create("[data-hero-title]", { type: "lines", mask: "lines", linesClass: "split-line" });
+      gsap.set("[data-hero-title]", { autoAlpha: 1 });
+
+      const tl = gsap.timeline({ defaults: { ease: EASE.out } });
+      tl.to(c, { intro: 1, duration: reduce ? 0.01 : 2.2, ease: "power2.inOut" }, 0)
+        .from(split.lines, { yPercent: 130, duration: 1.2, stagger: 0.09 }, 0.3)
+        .to("[data-hero-fade]", { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, 0.55)
+        .add(() => {
+          const eyebrow = root.current?.querySelector<HTMLElement>("[data-hero-eyebrow]");
+          if (eyebrow) gsap.to(eyebrow, { duration: 1.2, scrambleText: { text: home.hero.eyebrow, chars: GLYPHS, speed: 0.6 } });
+        }, 0.55)
+        .to(c, { scan: 1, duration: 0.6 }, 1.6)
+        .call(() => agentLog("designer", "retrato em código renderizado", "hero-portrait"), [], 1.2)
+        .call(() => agentLog("data", "scanner facial · match 98,7%", "hero-scan"), [], 2.4)
+        .call(() => agentLog("architect", "hero montado · aguardando scroll", "hero-done"), [], 3.4);
+      if (reduce) tl.progress(1);
+
+      // Hero preso: o HUD sai, a onda revela a foto, o texto se despede.
+      const pin = gsap.timeline({
+        scrollTrigger: {
+          trigger: root.current,
+          start: "top top",
+          end: reduce ? "+=1" : "+=120%",
+          pin: true,
+          scrub: reduce ? false : 0.4,
+        },
+      });
+      pin
+        .to(hud.current, { autoAlpha: 0, duration: 0.15, ease: "none" }, 0)
+        .to(c, { wave: 1, duration: 1, ease: "power1.inOut" }, 0.05)
+        .to("[data-hero-copy]", { yPercent: -8, autoAlpha: 0, duration: 0.4, ease: "power1.in" }, 0.7);
+      // O pin adiciona altura à página: recalcula os gatilhos das seções abaixo.
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+
+      return () => split.revert();
+    },
+    { scope: root, dependencies: [play] },
+  );
+
+  // Scanner facial: caixa, pontos, malha e etiquetas (precisa do layout do rosto).
+  useGSAP(
+    () => {
+      if (!play || !layout) return;
+      const labels = gsap.utils.toArray<HTMLElement>("[data-scan-label]");
+      if (prefersReducedMotion()) {
+        gsap.set("[data-scan-box], [data-scan-mesh], [data-scan-points] > g", { autoAlpha: 1 });
+        labels.forEach((el) => (el.textContent = el.dataset.text ?? ""));
+        return;
+      }
+      const tl = gsap.timeline({ delay: 1.7, defaults: { ease: EASE.out } });
+      tl.fromTo("[data-scan-box]", { autoAlpha: 0, scale: 1.08, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: 0.8 }, 0)
+        .to("[data-scan-points] > g", { autoAlpha: 1, duration: 0.3, stagger: 0.07 }, 0.2)
+        .to("[data-scan-mesh]", { autoAlpha: 1, duration: 0.6 }, 0.5);
+      labels.forEach((el, i) =>
+        tl.to(el, { duration: 1, scrambleText: { text: el.dataset.text ?? "", chars: GLYPHS, speed: 0.6, revealDelay: 0.25 }, ease: "none" }, 0.3 + i * 0.12),
+      );
+    },
+    { scope: root, dependencies: [play, layout] },
+  );
+
+  return (
+    <section
+      ref={root}
+      aria-labelledby="hero-title"
+      className="relative isolate flex min-h-[100svh] overflow-hidden bg-tinta"
+    >
+      {/* Retrato em código */}
+      <div className="absolute inset-x-0 top-0 -z-10 h-[54svh] md:inset-x-auto md:bottom-0 md:right-0 md:top-auto md:h-[96svh] md:w-[min(56vw,860px)]">
+        <CodePortrait src={HERO_PHOTO} className="absolute inset-0" controls={controls} onLayout={onLayout} />
+        <div ref={hud} className="absolute inset-0">
+          <FaceScanHud layout={layout} />
+        </div>
+        <p className="sr-only">{home.hero.photoAlt}</p>
+      </div>
+
+      {/* Leitura: funde a base no mobile */}
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-tinta)_10%,transparent_50%)] md:hidden" />
+
+      {/* Texto */}
+      <div
+        data-hero-copy
+        className="relative mx-auto flex w-full max-w-[1440px] flex-col justify-end px-6 pb-10 pt-[42svh] sm:px-10 md:justify-center md:pb-0 md:pt-0 lg:px-16"
+      >
+        <div className="max-w-[660px]">
+          <p data-hero-fade className="mb-4 font-code text-xs uppercase tracking-[0.18em] text-lavanda sm:text-sm md:mb-6">
+            <span data-hero-eyebrow>{home.hero.eyebrow}</span>
+            <span className="cursor-block ml-2" />
+          </p>
+
+          <h1
+            id="hero-title"
+            data-hero-title
+            className="font-brand text-[clamp(2.6rem,6.4vw,5.9rem)] font-medium leading-[0.96] tracking-[-0.04em] text-white"
+          >
+            {home.hero.titleStart}{" "}
+            <span className="bg-gradient-to-r from-roxo to-lavanda bg-clip-text text-transparent">
+              {home.hero.titleAccent}
+            </span>{" "}
+            {home.hero.titleEnd}
+          </h1>
+
+          <p data-hero-fade className="mt-5 max-w-[500px] font-body text-base leading-relaxed text-white/65 sm:text-lg md:mt-7">
+            {home.hero.subtitle}
+          </p>
+
+          <div data-hero-fade className="mt-7 flex flex-wrap items-center gap-2 md:mt-10">
+            <span data-magnetic className="-m-2 inline-block p-2">
+              <a
+                href="#projetos"
+                className="group inline-flex items-center gap-3 rounded-full bg-roxo py-2 pl-6 pr-2 font-body text-sm font-medium text-white press hover:bg-[#8d47ff] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
+              >
+                <span data-magnetic-inner>{home.hero.ctaPrimary}</span>
+                <span className="grid size-9 place-items-center rounded-full bg-white text-tinta transition-transform duration-200 ease-[var(--ease-reveal)] group-hover:rotate-45">
+                  <ArrowDownRight className="size-4" aria-hidden />
+                </span>
+              </a>
+            </span>
+            <span data-magnetic className="inline-block p-2">
+              <a
+                href={`mailto:${site.email}`}
+                className="group inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-[15px] font-body text-sm font-medium text-white press hover:border-lavanda hover:text-lavanda focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lima"
+              >
+                <span data-magnetic-inner className="inline-flex items-center gap-2">
+                  {home.hero.ctaSecondary}
+                  <ArrowUpRight className="size-4" aria-hidden />
+                </span>
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -8,6 +8,7 @@ import { ProjectHero } from "@/components/project/ProjectHero";
 import { FeatureCards } from "@/components/project/FeatureCards";
 import { AboutCard } from "@/components/project/AboutCard";
 import { ClosingCta } from "@/components/project/ClosingCta";
+import { LoopVideo } from "@/components/ui/LoopVideo";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -34,7 +35,21 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
   if (!project) notFound();
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-black bg-[radial-gradient(ellipse_at_50%_0%,rgba(140,0,242,0.35)_0%,rgba(40,0,80,0.25)_35%,#000_75%)] text-ink">
+    <main
+      className={`relative isolate min-h-screen overflow-x-hidden text-ink ${
+        project.bgVideo
+          ? "bg-black"
+          : "bg-black bg-[radial-gradient(ellipse_at_50%_0%,rgba(140,0,242,0.35)_0%,rgba(40,0,80,0.25)_35%,#000_75%)]"
+      }`}
+    >
+      {project.bgVideo && (
+        // Fundo da página: vídeo fixo atrás de tudo, escurecido para a leitura.
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+          <LoopVideo src={project.bgVideo} className="size-full object-cover" />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_0%,rgba(0,0,0,0.55)_75%)]" />
+        </div>
+      )}
       <ProjectHero project={project} />
       <FeatureCards project={project} />
       <AboutCard project={project} />

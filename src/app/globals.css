@@ -35,7 +35,112 @@
 
   /* Motion */
   --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Marca dev.ryans (novo layout) */
+  --color-tinta: #0d0b14;
+  --color-roxo: #7b2ff7;
+  --color-lima: #c8ff2e;
+  --color-lavanda: #b69bff;
+  --font-brand: var(--font-space), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-code: var(--font-jetbrains), ui-monospace, monospace;
 }
+
+/* Curva forte de saída para interações. */
+:root {
+  --ease-ui: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Botões: respondem ao clique encolhendo de leve. */
+.press {
+  transition:
+    scale 160ms var(--ease-ui),
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.press:active {
+  scale: 0.97;
+}
+
+/* Cursor-bloco lima: assinatura da marca */
+@keyframes cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.cursor-block {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  background: var(--color-lima);
+  vertical-align: -0.15em;
+  animation: cursor-blink 1s steps(1) infinite;
+}
+
+/* Cursor da marca: bloco lima → anel lavanda sobre interativos */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+.brand-cursor { mix-blend-mode: difference; }
+/* Duas camadas fixas: o bloco some e o anel cresce (só scale/opacity). */
+.brand-cursor > span,
+.brand-cursor > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  transition:
+    scale 220ms var(--ease-ui),
+    opacity 180ms var(--ease-ui);
+}
+.brand-cursor > span {
+  width: 10px;
+  height: 18px;
+  background: var(--color-lima);
+  border-radius: 1px;
+}
+.brand-cursor > i {
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid var(--color-lavanda);
+  border-radius: 999px;
+  scale: 0.35;
+  opacity: 0;
+}
+.brand-cursor[data-state="hover"] > span {
+  scale: 0.5;
+  opacity: 0;
+}
+.brand-cursor[data-state="hover"] > i {
+  scale: 1;
+  opacity: 1;
+}
+
+/* Grão de filme no site inteiro */
+.film-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 150;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-4%, 3%); }
+  40% { transform: translate(3%, -5%); }
+  60% { transform: translate(-6%, -2%); }
+  80% { transform: translate(5%, 4%); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-grain { animation: none; }
+}
+
+/* Recomendado pelo Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 html {
   background: #000;
@@ -44,6 +149,7 @@ html {
 }
 
 body {
+  overflow-x: clip;
   font-family: var(--font-sans);
   background: #000;
   -webkit-font-smoothing: antialiased;
@@ -146,6 +252,8 @@ body {
 
 /* ==========================================================================
    Acessibilidade: respeitar prefers-reduced-motion
+   Menos movimento, não zero: transições de cor e opacidade continuam;
+   o que desloca, gira ou escala passa a ser instantâneo.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -154,7 +262,7 @@ body {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity !important;
     scroll-behavior: auto !important;
   }
 }
@@ -206,4 +314,106 @@ a:hover > .gallery-art {
 }
 .text-glow {
   text-shadow: 0 0 18px rgba(140, 0, 242, 0.85), 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+/* Grade de blueprint (seções "montadas por agentes"). */
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgb(182 155 255 / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(182 155 255 / 0.1) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 40%, transparent 100%);
+}
+
+/* Pulso de dados descendo pelas ligações do diagrama de stack.
+   Ligação com 48px (h-12): o pulso de 14px entra por cima e sai por baixo,
+   só com transform (sem recalcular layout em loop). */
+.flow-pulse {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 3px;
+  height: 14px;
+  background: var(--color-lima);
+  box-shadow: 0 0 10px 2px rgb(200 255 46 / 0.55);
+  animation: flow-pulse 1.8s linear infinite;
+}
+@keyframes flow-pulse {
+  from { transform: translateY(-14px); }
+  to { transform: translateY(62px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-pulse { animation: none; display: none; }
+}
+
+/* Fim da home: o log dos agentes some para não cobrir o rodapé. */
+html[data-agents-done] .agent-log { opacity: 0 !important; }
+
+/* Nav: some ao rolar para baixo e volta ao subir (a saída é mais rápida). */
+.nav-bar {
+  transition: translate 300ms var(--ease-ui);
+}
+.nav-bar[data-hidden] {
+  translate: 0 -100%;
+  transition-duration: 200ms;
+}
+
+/* Menu mobile: o terminal abre de cima para baixo e as linhas entram em
+   sequência. Fechar é mais rápido que abrir. */
+.nav-term {
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 220ms var(--ease-ui),
+    visibility 0s linear 220ms;
+}
+.nav-term[data-open] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 420ms var(--ease-ui),
+    visibility 0s;
+}
+.nav-term [data-line] {
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 120ms ease,
+    translate 120ms var(--ease-ui);
+}
+.nav-term[data-open] [data-line] {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 260ms ease,
+    translate 360ms var(--ease-ui);
+  transition-delay: calc(140ms + var(--i, 0) * 45ms);
+}
+
+/* Ficha técnica: linhas do whoami entram da esquerda; killswitch apaga a tela. */
+@media (prefers-reduced-motion: no-preference) {
+  .type-in {
+    animation: type-in 300ms var(--ease-ui) both;
+  }
+  .halt-in {
+    animation: halt-in 300ms ease both;
+  }
+}
+@keyframes type-in {
+  from {
+    opacity: 0;
+    translate: -6px 0;
+  }
+}
+@keyframes halt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Máscara do SplitText: folga embaixo para não cortar g, p e q nos títulos
+   com entrelinha apertada (a margem negativa mantém o espaçamento). */
+.split-line-mask {
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
 }

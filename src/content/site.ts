@@ -39,6 +39,8 @@ export type Project = {
   repoHref?: string;
   /** Print do projeto (arquivo em /public/projects). */
   image: { src: string; w: number; h: number; alt: string };
+  /** Vídeo em loop de fundo da página do case (opcional, sem som). */
+  bgVideo?: { mp4: string; webm?: string; poster: string };
   featuresEyebrow: string;
   features: Feature[];
   about: {
@@ -60,6 +62,7 @@ export const projects: Project[] = [
     ctaHref: "https://synapse-sooty-delta.vercel.app/",
     repoHref: "https://github.com/Aquinozz/Synapse",
     image: { src: "/projects/synapse.webp", w: 1100, h: 727, alt: "Página inicial do Synapse: \"Terapia toda semana para o seu time\" e cartão da sessão semanal" },
+    bgVideo: { mp4: "/projects/synapse.mp4", webm: "/projects/synapse.webm", poster: "/projects/synapse-poster.webp" },
     featuresEyebrow: "Funcionalidades",
     features: [
       {
@@ -178,6 +181,7 @@ export const projects: Project[] = [
     ctaHref: "https://aineedhealth.vercel.app/",
     repoHref: "https://github.com/MatheusRyans/Nasa-Space-Apps-2026",
     image: { src: "/projects/aineedhealth.webp", w: 1100, h: 741, alt: "AIneedHealth: painel do astronauta com alerta de fadiga e mapa corporal holográfico" },
+    bgVideo: { mp4: "/projects/aineedhealth.mp4", webm: "/projects/aineedhealth.webm", poster: "/projects/aineedhealth-poster.webp" },
     featuresEyebrow: "Funcionalidades",
     features: [
       {
@@ -233,64 +237,83 @@ export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
 }
 
-/** Perfil técnico — painel estilo terminal. */
+/** Perfil técnico (ficha técnica em /perfil-tecnico). */
 export const profile = {
   handle: "matheusryans",
-  indexName: "matheus-ryan-index",
-  role: "Java Developer in Training",
-  stats: {
-    from: "Salvador, BA · Brasil",
-    currentlyIn: "LAMIT",
-    contributions: "149 no último ano",
-    email: "matheusryanprof@gmail.com",
-  },
-  stack: [
-    "Java | Spring",
-    "JS & TS | Node.js",
-    "HTML | CSS | Angular",
-    "MySQL | Supabase",
-    "AWS | Git & GitHub",
+  indexName: "perfil-tecnico",
+  role: "Engenharia de software · IA aplicada",
+  summary:
+    "Construo sistemas que orquestram modelos e agentes de IA com a solidez de um backend Java: da regra de negócio ao deploy.",
+  stats: [
+    { label: "Base", value: "Salvador, BA · Brasil" },
+    { label: "Atualmente", value: "LAMIT · Diretoria de Projetos" },
+    { label: "Foco", value: "IA aplicada · backend Java" },
+    { label: "Cursando", value: "Engenharia de Software" },
   ],
   /** Painel "english": defina como undefined para ocultar. */
   english: {
-    levels: ["BÁSICO", "INTERMEDIÁRIO", "AVANÇADO", "FLUENTE"],
+    levels: ["Básico", "Intermediário", "Avançado", "Fluente"],
     /** índice (0–3) do nível atual: intermediário */
     current: 1,
   } as { levels: string[]; current: number } | undefined,
-  experience: {
-    role: "Membro da Diretoria de Projetos",
-    company: "LAMIT",
-    tags: [
-      "Java",
-      "Spring Boot",
-      "SQL",
-      "MySQL",
-      "Supabase",
-      "TypeScript",
-      "Node.js",
-      "Angular",
-      "AWS",
-      "Git",
-    ],
-    summary:
-      "LAMIT é a Liga Acadêmica de Maratona, Inovação e Tecnologia. Em paralelo, construo projetos em equipe aplicando POO, banco de dados e boas práticas de engenharia de software.",
-    bullets: [
-      "Synapse: melhor solução industrial do Power Tech Hackathon 2026 (SENAI CIMATEC).",
-      "Getrin: TCC do SENAI CIMATEC, gestão de treinamentos industriais, backend e testes.",
-      "AIneedHealth: líder da equipe no hackathon NASA Space Apps 2026, com um protótipo de monitoramento de saúde.",
-    ],
-    contributionsTitle: "Em andamento",
-    contributions: [
-      "Estudos de Java, POO e Spring Boot.",
-      "Projetos com foco em IA aplicada.",
-    ],
-  },
+  experience: [
+    {
+      role: "Membro da Diretoria de Projetos",
+      company: "LAMIT",
+      org: "Liga Acadêmica de Maratona, Inovação e Tecnologia",
+      period: "ago 2026 — atual",
+      summary:
+        "Liga acadêmica de maratona de programação, inovação e tecnologia. Em paralelo, construo projetos em equipe aplicando POO, banco de dados e boas práticas de engenharia de software.",
+    },
+  ],
+  projects: [
+    {
+      slug: "synapse",
+      name: "Synapse",
+      context: "Power Tech Hackathon 2026 · SENAI CIMATEC",
+      highlight: "Melhor solução industrial",
+      summary: "Saúde mental corporativa: cada funcionário tem uma sessão por semana com um psicólogo fixo.",
+      tags: ["React 19", "Express", "PostgreSQL", "35 testes", "LGPD"],
+    },
+    {
+      slug: "aineedhealth",
+      name: "AIneedHealth",
+      context: "NASA Space Apps 2026",
+      highlight: "Líder da equipe",
+      summary: "Autoavaliação de saúde para astronautas, comparando cada valor com a linha de base da pessoa. Dados simulados.",
+      tags: ["Motor de classificação", "13 testes", "EN / PT"],
+    },
+    {
+      slug: "getrin",
+      name: "Getrin",
+      context: "TCC · SENAI CIMATEC",
+      highlight: "Backend e testes",
+      summary: "Gestão de treinamentos industriais por NR, com alertas de vencimento e relatório para auditoria.",
+      tags: ["PostgreSQL", "Supabase Auth", "RLS", "JavaScript"],
+    },
+  ],
+  education: [
+    { course: "Engenharia de Software", school: "", period: "2026 — em andamento", note: "" },
+    {
+      course: "Técnico em Desenvolvimento de Sistemas",
+      school: "SENAI CIMATEC",
+      period: "2024",
+      note: "TCC: Getrin",
+    },
+    {
+      course: "Ciência da Computação",
+      school: "UNIFACS",
+      period: "2023",
+      note: "trocado pelo técnico",
+    },
+  ],
   whoami: [
-    "[+] Estudante de Desenvolvimento de Sistemas e Engenharia de Software.",
+    "[+] Engenharia de software com IA no centro.",
+    "[+] Orquestro modelos e agentes com a solidez de um backend Java.",
     "[+] Membro da Diretoria de Projetos da LAMIT.",
-    "[+] Apaixonado por IA e por tudo que ela pode facilitar na nossa vida.",
     "[!] Synapse: melhor solução industrial do Power Tech Hackathon 2026.",
-    "[+] Líder da equipe do AIneedHealth no hackathon NASA Space Apps 2026.",
+    "[+] Líder da equipe do AIneedHealth no NASA Space Apps 2026.",
+    "[+] Me conte o problema. Eu desenho o sistema.",
   ],
   certifications: [
     {
