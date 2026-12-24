@@ -92,6 +92,8 @@ export const home = {
     eyebrow: "// credenciais",
     verified: "VERIFICADO",
     linkLabel: "Ver no Credly",
+    coursesTitle: "Cursos de IA",
+    courseLink: "Certificado",
   },
   contact: {
     eyebrow: "// contato",

@@ -6,6 +6,7 @@ import { home } from "@/content/home";
 import { profile } from "@/content/site";
 import { agentLog } from "@/lib/agents";
 import { EASE, gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { Courses } from "./Courses";
 import { Scanline } from "./Scanline";
 
 /**
@@ -121,6 +122,8 @@ export function Credentials() {
             </li>
           ))}
         </ul>
+
+        <Courses />
       </div>
     </section>
   );
