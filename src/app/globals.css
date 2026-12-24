@@ -56,31 +56,50 @@ body {
 }
 
 /* ==========================================================================
-   Loading overlay — três caixas pulsando em sequência
+   Entradas em CSS: o texto já vem no HTML e anima sem esperar o JavaScript.
+   `backwards` não deixa transform residual (que quebraria filhos `fixed`).
    ========================================================================== */
-@keyframes loader-box {
-  0%,
-  100% {
-    transform: scaleY(0.35);
-    opacity: 0.35;
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
+}
+@keyframes mask-in {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes capsule-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes float {
   50% {
-    transform: scaleY(1);
-    opacity: 1;
+    transform: translateY(-8px);
   }
 }
-.loader-box {
-  width: 6px;
-  height: 28px;
-  background: currentColor;
-  transform-origin: center;
-  animation: loader-box 1s var(--ease-reveal) infinite;
+.rise-in {
+  animation: rise-in 0.8s var(--ease-reveal) backwards;
 }
-.loader-box:nth-child(2) {
-  animation-delay: 0.12s;
+.mask-in {
+  animation: mask-in 0.95s var(--ease-reveal) backwards;
 }
-.loader-box:nth-child(3) {
-  animation-delay: 0.24s;
+.fade-in {
+  animation: fade-in 1.4s var(--ease-reveal) backwards;
+}
+.capsule-in {
+  animation: capsule-in 1.2s var(--ease-reveal) backwards;
+}
+.float {
+  animation: float 6s ease-in-out infinite;
 }
 
 /* ==========================================================================
@@ -133,6 +152,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -165,8 +185,7 @@ body {
     transform 0.45s var(--ease-reveal),
     opacity 0.45s var(--ease-reveal);
 }
-a:hover > .gallery-art,
-a:focus-visible > .gallery-art {
+a:hover > .gallery-art {
   opacity: 1;
   transform: scale(1.07);
 }

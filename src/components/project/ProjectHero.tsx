@@ -1,25 +1,17 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowUpRight, User } from "lucide-react";
+// Client de propósito: como Server Component, o prefetch dos links do menu faria
+// o navegador baixar o print de todos os projetos.
+import { ArrowUpRight, User } from "lucide-react";
 import type { Project } from "@/content/site";
 import { Button } from "@/components/ui/button";
 import { resolveHref } from "@/lib/utils";
 import { MaskLine } from "./Reveal";
 
 function ShotMock({ image }: { image: Project["image"] }) {
-  const reduce = useReducedMotion();
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
-    >
-      <motion.figure
-        animate={reduce ? undefined : { y: [0, -8, 0] }}
-        transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
-        className="overflow-hidden rounded-2xl border border-violet/40 bg-black shadow-[0_40px_100px_-30px_rgba(140,0,242,0.7)]"
-      >
+    <div className="rise-in" style={{ animationDelay: "0.3s" }}>
+      <figure className="float overflow-hidden rounded-2xl border border-violet/40 bg-black shadow-[0_40px_100px_-30px_rgba(140,0,242,0.7)]">
         <div aria-hidden className="flex items-center gap-1.5 border-b border-ink/10 bg-cream px-4 py-3">
           <span className="size-2.5 rounded-full bg-ink/15" />
           <span className="size-2.5 rounded-full bg-ink/15" />
@@ -34,8 +26,8 @@ function ShotMock({ image }: { image: Project["image"] }) {
           fetchPriority="high"
           className="block h-auto w-full"
         />
-      </motion.figure>
-    </motion.div>
+      </figure>
+    </div>
   );
 }
 
@@ -56,20 +48,16 @@ export function ProjectHero({ project }: { project: Project }) {
           ))}
         </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.55 }}
-          className="mt-8 max-w-[34ch] font-sans text-[15px] leading-relaxed text-ink/70"
+        <p
+          className="rise-in mt-8 max-w-[34ch] font-sans text-[15px] leading-relaxed text-ink/70"
+          style={{ animationDelay: "0.55s" }}
         >
           {project.description}
-        </motion.p>
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.7 }}
-          className="mt-10 flex flex-wrap items-center gap-3"
+        <div
+          className="rise-in mt-10 flex flex-wrap items-center gap-3"
+          style={{ animationDelay: "0.7s" }}
         >
           <span
             aria-hidden
@@ -80,7 +68,7 @@ export function ProjectHero({ project }: { project: Project }) {
           <Button asChild variant="pill">
             <a href={resolveHref(project.ctaHref)} target="_blank" rel="noreferrer">
               {project.cta}
-              <ArrowDown />
+              <ArrowUpRight />
             </a>
           </Button>
           {project.repoHref && (
@@ -91,7 +79,7 @@ export function ProjectHero({ project }: { project: Project }) {
               </a>
             </Button>
           )}
-        </motion.div>
+        </div>
       </div>
 
       <ShotMock image={project.image} />

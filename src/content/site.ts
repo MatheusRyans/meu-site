@@ -8,6 +8,9 @@
 
 export const site = {
   nome: "Matheus Ryan",
+  /** Endereço público (canonical, sitemap e capas). Troque aqui se mudar de domínio. */
+  url: "https://devmatheusyan.vercel.app",
+  titulo: "Matheus Ryan | Java Developer in Training",
   headline: "Java Developer in Training | POO • Spring Boot • SQL",
   bio: "Estudante de Desenvolvimento de Sistemas e Engenharia de Software. Membro da Diretoria de Projetos da LAMIT. Apaixonado por IA e por tudo que ela pode facilitar na nossa vida.",
   email: "matheusryanprof@gmail.com",

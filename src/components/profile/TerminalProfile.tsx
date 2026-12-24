@@ -18,7 +18,7 @@ import { cn, EASE_REVEAL } from "@/lib/utils";
 function Stat({ label, value, href }: { label: string; value: string; href?: string }) {
   return (
     <div className="min-w-0 rounded-[3px] border border-term-line bg-term-bg/50 px-3 py-2 [overflow-wrap:anywhere]">
-      <p className="text-[9px] uppercase tracking-[0.18em] text-term-dim">{label}</p>
+      <p className="text-xs uppercase tracking-[0.06em] text-term-dim">{label}</p>
       <p
         className={cn(
           "mt-1 text-[12px] font-semibold tracking-[0.08em] text-term-bright",
@@ -62,19 +62,19 @@ function Whoami() {
 
   return (
     <Panel title="whoami" className="relative">
-      <div className="absolute right-4 top-[10px] flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-term-dim">
+      <div className="absolute right-4 top-1 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-term-dim">
         <button
           type="button"
           onClick={() => {
             if (timer.current) clearInterval(timer.current);
             setLines([]);
           }}
-          className="hover:text-term-text"
+          className="py-1.5 hover:text-term-text"
         >
           Clear
         </button>
         <span aria-hidden>|</span>
-        <button type="button" onClick={play} className="hover:text-term-text">
+        <button type="button" onClick={play} className="py-1.5 hover:text-term-text">
           Refresh
         </button>
       </div>
@@ -128,7 +128,7 @@ export function TerminalProfile() {
         {/* Cabeçalho */}
         <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div className="border-l-2 border-term-amber pl-3">
-            <p className="text-[10px] tracking-[0.1em] text-term-dim">root@{profile.handle}</p>
+            <p className="text-xs tracking-[0.1em] text-term-dim">root@{profile.handle}</p>
             <h1 className="text-[27px] font-medium leading-tight tracking-[-0.015em] text-term-bright">
               <span className="text-term-dim">~/</span>
               {profile.indexName}
@@ -137,7 +137,7 @@ export function TerminalProfile() {
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="text-[11px] uppercase tracking-[0.14em] text-term-muted hover:text-term-bright"
+              className="py-2 text-xs uppercase tracking-[0.14em] text-term-muted hover:text-term-bright"
             >
               Ir para o portfólio
             </Link>
@@ -152,14 +152,14 @@ export function TerminalProfile() {
           <div className="flex flex-col gap-4">
             <Panel title="id">
               <div className="flex items-center gap-3">
-                <span className="grid size-12 place-items-center rounded-[3px] border border-term-line bg-term-bg text-term-dim">
+                <span className="grid size-12 shrink-0 place-items-center rounded-[3px] border border-term-line bg-term-bg text-term-dim">
                   <User className="size-6" strokeWidth={1.25} />
                 </span>
                 <div>
                   <p className="text-[15px] font-semibold leading-tight text-term-bright">
                     {site.nome}
                   </p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-term-muted">
+                  <p className="mt-1 text-xs uppercase tracking-[0.06em] text-term-muted">
                     {profile.role}
                   </p>
                 </div>
@@ -179,7 +179,7 @@ export function TerminalProfile() {
                 {profile.stack.map((s) => (
                   <li
                     key={s}
-                    className="flex items-center gap-2.5 rounded-[3px] border border-term-line bg-term-bg/50 px-3 py-2 text-[11.5px] uppercase tracking-[0.08em] text-term-text transition-colors hover:border-term-dim"
+                    className="flex items-center gap-2.5 rounded-[3px] border border-term-line bg-term-bg/50 px-3 py-2 text-xs uppercase tracking-[0.08em] text-term-text transition-colors hover:border-term-dim"
                   >
                     <ChevronRight className="size-3 text-term-amber" />
                     {s}
@@ -190,7 +190,7 @@ export function TerminalProfile() {
 
             {english && (
             <Panel title="english">
-              <div className="flex gap-1.5" role="img" aria-label="Nível de inglês">
+              <div className="flex gap-1.5" aria-hidden>
                 {english.levels.map((_, i) => (
                   <motion.span
                     key={i}
@@ -205,11 +205,9 @@ export function TerminalProfile() {
                   />
                 ))}
               </div>
-              <div className="mt-2 flex justify-between text-[8.5px] uppercase tracking-[0.12em] text-term-dim">
-                {english.levels.map((l) => (
-                  <span key={l}>{l}</span>
-                ))}
-              </div>
+              <p className="mt-2 text-xs uppercase tracking-[0.12em] text-term-dim">
+                {english.levels[english.current]}
+              </p>
             </Panel>
             )}
           </div>
@@ -236,7 +234,7 @@ export function TerminalProfile() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-5 text-[11px] uppercase tracking-[0.14em] text-term-dim">
+                <p className="mt-5 text-xs uppercase tracking-[0.14em] text-term-dim">
                   {e.contributionsTitle}
                 </p>
                 <ul className="mt-2 space-y-1.5 text-[12.5px] text-term-text">
@@ -258,7 +256,7 @@ export function TerminalProfile() {
                       {c.pinned && (
                         <Pin className="absolute right-0 top-0 size-3 text-term-amber" />
                       )}
-                      <p className="text-[10.5px] tracking-[0.1em] text-term-dim">{c.period}</p>
+                      <p className="text-xs tracking-[0.1em] text-term-dim">{c.period}</p>
                       <p className="mt-1 text-[13px] font-semibold text-term-bright">
                         <a href={c.href} target="_blank" rel="noreferrer" className="hover:text-term-amber hover:underline">
                           {c.title}

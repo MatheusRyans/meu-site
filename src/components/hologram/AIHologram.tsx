@@ -490,7 +490,7 @@ export function AIHologram() {
       vw = window.innerWidth;
       vh = window.innerHeight;
       compact = vw < 700;
-      dpr = Math.min(window.devicePixelRatio || 1, vw > 1200 ? 1.5 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, vw > 1200 || compact ? 1.5 : 2);
       canvas.width = Math.round(vw * dpr);
       canvas.height = Math.round(vh * dpr);
       canvas.style.width = `${vw}px`;
@@ -1490,10 +1490,12 @@ export function AIHologram() {
     let last = performance.now();
     const t0 = last;
     const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      // celular: ~30fps poupa CPU e bateria sem mudar a animação
+      if (compact && now - last < 30) return;
       const dt = Math.min(now - last, 64);
       last = now;
       frame(Math.max(0, now - t0) / 1000, dt);
-      raf = requestAnimationFrame(loop);
     };
 
     const cleanup = (extra?: () => void) => () => {

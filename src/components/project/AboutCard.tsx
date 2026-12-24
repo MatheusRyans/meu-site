@@ -16,7 +16,7 @@ export function AboutCard({ project }: { project: Project }) {
         >
           <User className="size-8" strokeWidth={1.25} />
         </span>
-        <p className="mt-6 font-sans text-[10px] uppercase tracking-[0.25em] text-gold-deep">
+        <p className="mt-6 font-sans text-xs uppercase tracking-[0.25em] text-gold-deep">
           {about.eyebrow}
         </p>
         <p className="mt-5 font-sans text-[15px] leading-relaxed text-ink/75">{about.text}</p>
@@ -29,7 +29,7 @@ export function AboutCard({ project }: { project: Project }) {
             delay={(i % 2) * 0.08}
             className="rounded-2xl bg-cream p-6 ring-1 ring-ink/[0.04]"
           >
-            <h3 className="font-sans text-[10px] uppercase tracking-[0.2em] text-gold-deep">
+            <h3 className="font-sans text-xs uppercase tracking-[0.2em] text-gold-deep">
               {b.title}
             </h3>
             <p className="mt-3 font-sans text-[13px] leading-relaxed text-ink/70">{b.text}</p>

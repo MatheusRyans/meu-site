@@ -53,7 +53,7 @@ export const Panel = React.forwardRef<
     )}
     {...props}
   >
-    <h2 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-term-text">
+    <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-term-text">
       <span className="text-term-dim">~/</span>
       {title}
     </h2>

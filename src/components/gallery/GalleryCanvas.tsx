@@ -130,7 +130,7 @@ const GalleryCard = memo(function GalleryCard({
       <Link
         href={`/projetos/${project.slug}`}
         draggable={false}
-        aria-label={`Abrir ${project.navLabel}`}
+        tabIndex={-1}
         onClick={(e) => {
           if (movedRef.current.moved > DRAG_THRESHOLD) e.preventDefault();
         }}
@@ -161,7 +161,7 @@ const GalleryCard = memo(function GalleryCard({
             <PlaceholderArt kind={card.kind} seed={card.seed} />
           )}
         </div>
-        <span className="pointer-events-none absolute left-0 top-full mt-2 whitespace-nowrap font-sans text-[10px] uppercase tracking-[0.14em] text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="pointer-events-none absolute left-0 top-full mt-2 whitespace-nowrap font-sans text-xs uppercase tracking-[0.14em] text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100">
           {project.navLabel}
         </span>
       </Link>
@@ -377,8 +377,9 @@ export function GalleryCanvas({ onFirstInteraction }: { onFirstInteraction?: () 
   return (
     <div
       ref={rootRef}
-      role="region"
-      aria-label="Galeria de projetos — arraste, role ou use as setas do teclado"
+      // Os cards repetem os mesmos projetos dezenas de vezes; teclado e leitor de
+      // tela chegam a cada um pelo menu. As setas continuam movendo a galeria.
+      aria-hidden
       className="gallery-root absolute inset-0 touch-none overflow-hidden"
     >
       {cards.map((card) => (

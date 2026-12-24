@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProject, projects, site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 import { resolveHref } from "@/lib/utils";
 import { ProjectHero } from "@/components/project/ProjectHero";
 import { FeatureCards } from "@/components/project/FeatureCards";
@@ -18,7 +19,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = getProject(slug);
   return project
-    ? { title: project.navLabel, description: project.description }
+    ? pageMetadata({
+        path: `/projetos/${slug}`,
+        title: project.navLabel,
+        description: project.description,
+        image: `/og/${slug}.jpg`,
+      })
     : {};
 }
 
@@ -34,18 +40,18 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
       <AboutCard project={project} />
       <ClosingCta project={project} />
 
-      <footer className="mx-auto mt-24 flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-[30px] pb-10 font-sans text-[11px] uppercase tracking-[0.18em] text-ink/50">
+      <footer className="mx-auto mt-24 flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-[30px] pb-10 font-sans text-xs uppercase tracking-[0.18em] text-ink/60">
         <span>© {site.nome}</span>
-        <div className="flex gap-6">
+        <div className="flex flex-wrap gap-x-6 gap-y-1">
           {!site.email.startsWith("{{") && (
-            <a href={`mailto:${site.email}`} className="hover:text-ink">
+            <a href={`mailto:${site.email}`} className="py-1.5 hover:text-ink">
               {site.email}
             </a>
           )}
-          <a href={resolveHref(site.github)} className="hover:text-ink">
+          <a href={resolveHref(site.github)} className="py-1.5 hover:text-ink">
             GitHub
           </a>
-          <Link href="/" className="hover:text-ink">
+          <Link href="/" className="py-1.5 hover:text-ink">
             Home
           </Link>
         </div>
