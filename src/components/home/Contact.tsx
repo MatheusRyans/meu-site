@@ -84,18 +84,7 @@ export function Contact() {
         autoAlpha: 0,
         duration: 0.8,
       });
-      // Site montado: o log dos agentes sai de cena para liberar o rodapé.
-      const hideLog = ScrollTrigger.create({
-        trigger: q("[data-footer]")[0],
-        start: "top bottom",
-        onToggle: (self) => document.documentElement.toggleAttribute("data-agents-done", self.isActive),
-      });
-
-      return () => {
-        split.revert();
-        hideLog.kill();
-        document.documentElement.removeAttribute("data-agents-done");
-      };
+      return () => split.revert();
     },
     { scope: root },
   );

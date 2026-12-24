@@ -346,8 +346,20 @@ a:hover > .gallery-art {
   .flow-pulse { animation: none; display: none; }
 }
 
-/* Fim da home: o log dos agentes some para não cobrir o rodapé. */
-html[data-agents-done] .agent-log { opacity: 0 !important; }
+/* Preloader: trava de segurança. Se o JavaScript não assumir a tempo, a tela
+   de abertura sai sozinha antes dos 2 segundos. */
+.preloader {
+  animation: preloader-out 300ms ease 1.6s forwards;
+}
+@keyframes preloader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preloader { display: none; }
+}
 
 /* Nav: some ao rolar para baixo e volta ao subir (a saída é mais rápida). */
 .nav-bar {

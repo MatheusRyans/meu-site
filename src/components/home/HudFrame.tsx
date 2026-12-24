@@ -101,12 +101,12 @@ export function HudFrame({ show }: { show: boolean }) {
       <span data-hud-item data-hud-corner className={`${corner} bottom-0 left-0 border-b border-l`} />
       <span data-hud-item data-hud-corner className={`${corner} bottom-0 right-0 border-b border-r`} />
 
-      <div data-hud-item className="absolute bottom-3 left-7 flex gap-6">
+      <div data-hud-item className="absolute bottom-3 left-7 flex gap-6 lg:bottom-1">
         <span data-hud-text>12°58′S 38°30′W</span>
         <span data-hud-text className="hidden md:inline">Salvador · BR</span>
       </div>
 
-      <div data-hud-item className="absolute bottom-3 right-7 flex items-center gap-6">
+      <div data-hud-item className="absolute bottom-3 right-7 flex items-center gap-6 lg:bottom-1">
         <span className="tabular-nums">{time} BRT</span>
         <span className="flex items-center gap-2 text-lima">
           <span className="size-1.5 animate-pulse rounded-full bg-lima" />

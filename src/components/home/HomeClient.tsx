@@ -5,7 +5,7 @@ import { About } from "./About";
 import { AgentLog } from "./AgentLog";
 import { Contact } from "./Contact";
 import { Credentials } from "./Credentials";
-import { Hero, HERO_PHOTO } from "./Hero";
+import { Hero } from "./Hero";
 import { HudFrame } from "./HudFrame";
 import { Metrics } from "./Metrics";
 import { Preloader } from "./Preloader";
@@ -17,7 +17,7 @@ export function HomeClient() {
 
   return (
     <main className="bg-tinta">
-      <Preloader assets={[HERO_PHOTO]} onReveal={() => setRevealed(true)} />
+      <Preloader onReveal={() => setRevealed(true)} />
       <div aria-hidden className="film-grain" />
       <HudFrame show={revealed} />
       <AgentLog show={revealed} />

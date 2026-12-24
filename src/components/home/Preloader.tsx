@@ -6,38 +6,27 @@ import { EASE, GLYPHS, gsap, lockScroll, prefersReducedMotion, useGSAP } from "@
 const COMMAND = "ryans.exe";
 const SESSION_KEY = "ryans-booted";
 
-/** Espera fontes e imagens ficarem prontas (com teto de 4s). */
-function waitForAssets(images: string[]) {
-  const fonts = document.fonts?.ready ?? Promise.resolve();
-  const pics = images.map(
-    (src) =>
-      new Promise<void>((resolve) => {
-        const img = new Image();
-        img.onload = img.onerror = () => resolve();
-        img.src = src;
-      }),
-  );
-  const timeout = new Promise<void>((resolve) => setTimeout(resolve, 4000));
-  return Promise.race([Promise.all([fonts, ...pics]).then(() => undefined), timeout]);
-}
+/** Teto da abertura, do primeiro quadro até a tela aberta (ms). */
+const BUDGET = 1900;
+/** Sobrando menos que isto, não cabe a sequência completa: só a cortina. */
+const MIN_FULL = 1400;
 
 type Props = {
-  /** Imagens que precisam estar carregadas antes de abrir o site. */
-  assets: string[];
   /** Chamado quando a tela começa a abrir: o hero entra junto. */
   onReveal: () => void;
 };
 
 /**
- * Preloader "ryans.exe inicializando".
- * 1. O terminal digita o comando; a porcentagem sobe com o carregamento real.
- * 2. Em 100%: textos se desfazem em letras aleatórias, a barra de progresso
- *    sobe até o centro e se estica de ponta a ponta como uma linha de luz.
+ * Preloader "ryans.exe inicializando", com no máximo 2 segundos.
+ * 1. O terminal digita o comando e a porcentagem sobe.
+ * 2. Os textos se desfazem em letras e a barra vira uma linha de luz no centro.
  * 3. A tela se abre a partir dessa linha (metades sobem e descem).
- * Na mesma sessão, a abertura é só a cortina (~0,5s): repetir a intro em
- * cada volta para a home seria espera pura. Com movimento reduzido, um fade.
+ * Não espera a foto: o retrato surge quando fica pronto.
+ * Se o JavaScript demorar, o CSS (`.preloader`) tira a tela sozinho e o hero
+ * já aparece montado (`data-boot="late"`). Na mesma sessão, a abertura é só a
+ * cortina (~0,5s). Com movimento reduzido, não há abertura.
  */
-export function Preloader({ assets, onReveal }: Props) {
+export function Preloader({ onReveal }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const typed = useRef<HTMLSpanElement>(null);
   const percent = useRef<HTMLSpanElement>(null);
@@ -45,85 +34,82 @@ export function Preloader({ assets, onReveal }: Props) {
 
   useGSAP(
     () => {
-      lockScroll(true);
-
+      const el = root.current!;
       const returning = sessionStorage.getItem(SESSION_KEY) === "1";
-      const reduce = prefersReducedMotion();
-      const counter = { value: 0 };
-      const render = () => {
-        if (percent.current) percent.current.textContent = String(Math.round(counter.value)).padStart(2, "0");
-        if (bar.current) bar.current.style.transform = `scaleX(${counter.value / 100})`;
-      };
+      // Há quanto tempo a tela está coberta, contando a espera pelo JavaScript.
+      const elapsed = Number(el.getAnimations()[0]?.currentTime ?? 0);
+      const late = prefersReducedMotion() || elapsed > BUDGET - 400;
+      document.documentElement.dataset.boot = late ? "late" : "ok";
+      sessionStorage.setItem(SESSION_KEY, "1");
 
-      const finish = () => {
-        sessionStorage.setItem(SESSION_KEY, "1");
-        lockScroll(false);
-      };
-
-      // Volta na mesma sessão ou movimento reduzido: abertura curta.
-      if (returning || reduce) {
-        if (returning) gsap.set("[data-pre-content]", { autoAlpha: 0 });
-        waitForAssets(assets).then(() => {
-          onReveal();
-          const tl = gsap.timeline({ onComplete: finish });
-          if (reduce) tl.to(root.current, { autoAlpha: 0, duration: 0.3, ease: "power1.out" });
-          else
-            tl.to("[data-pre-top]", { yPercent: -100, duration: 0.5, ease: EASE.inOut })
-              .to("[data-pre-bottom]", { yPercent: 100, duration: 0.5, ease: EASE.inOut }, "<");
-          tl.set(root.current, { display: "none" });
-        });
+      if (late) {
+        onReveal();
         return;
       }
 
-      const exit = () => {
-        const line = root.current!.querySelector<HTMLElement>("[data-pre-line]")!;
-        const barBox = bar.current!.parentElement!.getBoundingClientRect();
-        const centerY = window.innerHeight / 2;
-
-        const tl = gsap.timeline({ onComplete: finish });
-        tl.to(counter, { value: 100, duration: 0.45, ease: EASE.soft, onUpdate: render })
-          // Textos se desfazem em letras.
-          .to("[data-pre-scramble]", {
-            duration: 0.5,
-            scrambleText: { text: " ", chars: GLYPHS, speed: 1 },
-            ease: "none",
-          }, "+=0.1")
-          .to("[data-pre-fade]", { autoAlpha: 0, duration: 0.35 }, "<0.15")
-          // A barra vira a linha central: posiciona sobre a barra e viaja ao centro.
-          .set(line, { top: barBox.top, left: barBox.left, width: barBox.width, autoAlpha: 1 })
-          .set(bar.current!.parentElement, { autoAlpha: 0 })
-          .to(line, { top: centerY, duration: 0.6, ease: EASE.inOut })
-          .to(line, { left: 0, width: window.innerWidth, duration: 0.6, ease: EASE.inOut }, "<0.25")
-          .add(onReveal)
-          // A tela abre a partir da linha.
-          .to("[data-pre-top]", { yPercent: -100, duration: 1.15, ease: EASE.inOut }, "<0.3")
-          .to("[data-pre-bottom]", { yPercent: 100, duration: 1.15, ease: EASE.inOut }, "<")
-          .to(line, { scaleY: 0, autoAlpha: 0, duration: 0.6, ease: "power2.out" }, "<0.35")
-          .set(root.current, { display: "none" });
+      // A partir daqui quem abre a tela é o GSAP.
+      el.style.animation = "none";
+      lockScroll(true);
+      const finish = () => {
+        el.style.display = "none";
+        lockScroll(false);
       };
+      const left = BUDGET - elapsed;
 
-      // Digitação do comando, caractere por caractere.
+      if (returning || left < MIN_FULL) {
+        gsap.set("[data-pre-content]", { autoAlpha: 0 });
+        onReveal();
+        gsap
+          .timeline({ onComplete: finish })
+          .to("[data-pre-top]", { yPercent: -100, duration: 0.4, ease: EASE.inOut })
+          .to("[data-pre-bottom]", { yPercent: 100, duration: 0.4, ease: EASE.inOut }, "<");
+        return;
+      }
+
+      const line = el.querySelector<HTMLElement>("[data-pre-line]")!;
+      const barBox = bar.current!.parentElement!.getBoundingClientRect();
+      const counter = { value: 0 };
       const typing = { n: 0 };
-      const intro = gsap.timeline();
-      intro
-        .to(typing, {
-          n: COMMAND.length,
-          duration: 0.9,
-          ease: `steps(${COMMAND.length})`,
-          delay: 0.35,
-          onUpdate: () => {
-            if (typed.current) typed.current.textContent = COMMAND.slice(0, Math.round(typing.n));
-          },
-        })
-        .to(counter, { value: 88, duration: 1.5, ease: "power2.out", onUpdate: render }, 0.2);
 
-      Promise.all([waitForAssets(assets), intro.then()]).then(exit);
+      const tl = gsap.timeline({ onComplete: finish });
+      // Digitação do comando e porcentagem, juntas.
+      tl.to(typing, {
+        n: COMMAND.length,
+        duration: 0.5,
+        ease: `steps(${COMMAND.length})`,
+        onUpdate: () => {
+          if (typed.current) typed.current.textContent = COMMAND.slice(0, Math.round(typing.n));
+        },
+      }, 0.05)
+        .to(counter, {
+          value: 100,
+          duration: 0.7,
+          ease: "power2.out",
+          onUpdate: () => {
+            if (percent.current) percent.current.textContent = String(Math.round(counter.value)).padStart(2, "0");
+            if (bar.current) bar.current.style.transform = `scaleX(${counter.value / 100})`;
+          },
+        }, 0)
+        // Textos se desfazem em letras.
+        .to("[data-pre-scramble]", { duration: 0.25, scrambleText: { text: " ", chars: GLYPHS, speed: 1 }, ease: "none" }, 0.75)
+        .to("[data-pre-fade]", { autoAlpha: 0, duration: 0.2 }, 0.8)
+        // A barra vira a linha central.
+        .set(line, { top: barBox.top, left: barBox.left, width: barBox.width, autoAlpha: 1 }, 0.8)
+        .set(bar.current!.parentElement, { autoAlpha: 0 }, 0.8)
+        .to(line, { top: window.innerHeight / 2, left: 0, width: window.innerWidth, duration: 0.45, ease: EASE.inOut }, 0.8)
+        .call(onReveal, [], 1.05)
+        // A tela abre a partir da linha.
+        .to("[data-pre-top]", { yPercent: -100, duration: 0.6, ease: EASE.inOut }, 1.15)
+        .to("[data-pre-bottom]", { yPercent: 100, duration: 0.6, ease: EASE.inOut }, 1.15)
+        .to(line, { scaleY: 0, autoAlpha: 0, duration: 0.3, ease: "power2.out" }, 1.35);
+      // Se o JavaScript comeu parte do tempo, a sequência acelera para caber.
+      tl.timeScale(Math.max(1, (tl.duration() * 1000) / left));
     },
     { scope: root },
   );
 
   return (
-    <div ref={root} data-preloader aria-hidden className="fixed inset-0 z-[90] text-white">
+    <div ref={root} data-preloader aria-hidden className="preloader fixed inset-0 z-[90] text-white">
       {/* Metades que se abrem */}
       <div data-pre-top className="absolute inset-x-0 top-0 h-1/2 bg-tinta" />
       <div data-pre-bottom className="absolute inset-x-0 bottom-0 h-1/2 bg-tinta" />

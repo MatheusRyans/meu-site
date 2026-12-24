@@ -15,7 +15,10 @@ import type { Crop } from "./portrait/face";
 // WebGL só no cliente.
 const CodePortrait = dynamic(() => import("./portrait/CodePortrait"), { ssr: false });
 
-export const HERO_PHOTO = "/hero/matheus.webp";
+const HERO_PHOTO = "/hero/matheus.webp";
+
+/** O preloader saiu antes do JavaScript: o texto já apareceu, sem animação. */
+const textShown = () => document.documentElement.dataset.boot === "late";
 
 /**
  * Hero: texto à esquerda e o retrato em código à direita.
@@ -40,6 +43,8 @@ export function Hero({ play }: { play: boolean }) {
   // Estado inicial (antes de pintar).
   useGSAP(
     () => {
+      // O texto já está na tela (o JavaScript demorou): não esconde de novo.
+      if (textShown()) return;
       gsap.set("[data-hero-fade]", { autoAlpha: 0, y: 24 });
       gsap.set("[data-hero-title]", { autoAlpha: 0 });
     },
@@ -62,31 +67,41 @@ export function Hero({ play }: { play: boolean }) {
       const reduce = prefersReducedMotion();
       const c = controls.current;
 
-      const split = SplitText.create("[data-hero-title]", { type: "lines", mask: "lines", linesClass: "split-line" });
-      gsap.set("[data-hero-title]", { autoAlpha: 1 });
-
       const tl = gsap.timeline({ defaults: { ease: EASE.out } });
-      tl.to(c, { intro: 1, duration: reduce ? 0.01 : 2.2, ease: "power2.inOut" }, 0)
-        .from(split.lines, { yPercent: 130, duration: 1.2, stagger: 0.09 }, 0.3)
-        .to("[data-hero-fade]", { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, 0.55)
-        .add(() => {
-          const eyebrow = root.current?.querySelector<HTMLElement>("[data-hero-eyebrow]");
-          if (eyebrow) gsap.to(eyebrow, { duration: 1.2, scrambleText: { text: home.hero.eyebrow, chars: GLYPHS, speed: 0.6 } });
-        }, 0.55)
+      tl.to(c, { intro: 1, duration: reduce ? 0.01 : 2.2, ease: "power2.inOut" }, 0);
+
+      let split: SplitText | undefined;
+      if (!textShown()) {
+        split = SplitText.create("[data-hero-title]", { type: "lines", mask: "lines", linesClass: "split-line" });
+        gsap.set("[data-hero-title]", { autoAlpha: 1 });
+        tl.from(split.lines, { yPercent: 130, duration: 1, stagger: 0.09 }, 0.1)
+          .to("[data-hero-fade]", { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.06 }, 0.2)
+          .add(() => {
+            const eyebrow = root.current?.querySelector<HTMLElement>("[data-hero-eyebrow]");
+            if (eyebrow) gsap.to(eyebrow, { duration: 1.2, scrambleText: { text: home.hero.eyebrow, chars: GLYPHS, speed: 0.6 } });
+          }, 0.2);
+      }
+
+      tl
         .to(c, { scan: 1, duration: 0.6 }, 1.6)
         .call(() => agentLog("designer", "retrato em código renderizado", "hero-portrait"), [], 1.2)
         .call(() => agentLog("data", "scanner facial · match 98,7%", "hero-scan"), [], 2.4)
         .call(() => agentLog("architect", "hero montado · aguardando scroll", "hero-done"), [], 3.4);
-      if (reduce) tl.progress(1);
+      if (reduce) {
+        // Sem pin nem onda: um gatilho no topo dispararia na hora e
+        // deixaria o título e os botões invisíveis.
+        tl.progress(1);
+        return () => split?.revert();
+      }
 
       // Hero preso: o HUD sai, a onda revela a foto, o texto se despede.
       const pin = gsap.timeline({
         scrollTrigger: {
           trigger: root.current,
           start: "top top",
-          end: reduce ? "+=1" : "+=120%",
+          end: "+=120%",
           pin: true,
-          scrub: reduce ? false : 0.4,
+          scrub: 0.4,
         },
       });
       pin
@@ -97,7 +112,7 @@ export function Hero({ play }: { play: boolean }) {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
 
-      return () => split.revert();
+      return () => split?.revert();
     },
     { scope: root, dependencies: [play] },
   );
